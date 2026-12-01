@@ -1,0 +1,25 @@
+\section{AVV-Störmeldungen}
+
+\subsection{Persönliche AVV-Störmeldungen in der mobilen Anwendung (Ticket \#159)}
+
+    \subsubsection{Aufgabenstellung}
+    Die Datenmodelle für AVV-Störmeldungen waren im Disturbances-Microservice 
+    und neue Formulare für die Meldung von Störungen an der \ac{AVV} in der mobilen Anwendung
+    bereits vorhanden. Benutzer sollten ihre eigenen AVV-Störmeldungen in einer Liste 
+    auf dem persönlichen Bereich einsehen können.
+
+    \subsubsection{Lösung}
+    Die Umsetzung erfolgte analog zur Liste der eigenen ATB-Störmeldungen
+    (siehe Abschnitt~\ref{sec:atb-app}). Ich erstellte im persönlichen Bereich der App eine
+    Listenansicht für AVV-Störmeldungen und rief die Daten über die REST-API des
+    Disturbances-Microservice ab. Dabei nutzte ich das vorhandene Filtermodell und übergab
+    die ID des angemeldeten Benutzers als Filterkriterium, sodass nur dessen eigene Meldungen
+    zurückgeliefert werden. Eine eigene Filterlogik in der App war daher nicht erforderlich.
+
+    % TODO: Screenshot AVV-Liste in der App
+
+%\subsection{Chart on Overview & Edit form for AVV & Update function Send to Gcu on AVV on Web (Ticket \#179)}
+
+
+\subsection{Bearbeitung und Löschung von AVV-Störmeldungen im Web Portal (Ticket \#184)}
+%Tenant Owner, Tenant Wagenmeister

@@ -1,0 +1,49 @@
+\section{ETCS-Störmeldungen}
+
+\subsection{Formulare für ETCS-Störmeldungen in der mobilen Anwendung (Ticket \#156)}
+    \subsubsection{Aufgabenstellung}
+    Analog zu den ATB-Störmeldungen (siehe Abschnitt~\ref{sec:atb-app}) sollten in der mobilen
+    Anwendung neue Formulare für die Meldung von Störungen am \ac{ETCS} implementiert werden.
+    Auch diese Formulare sollten nur für freigeschaltete Unternehmen verfügbar sein, und
+    Benutzer sollten ihre eigenen Meldungen in einer Liste einsehen können.
+
+    \subsubsection{Lösung}
+    Die Umsetzung erfolgte nach demselben Vorgehen wie bei den ATB-Störmeldungen.
+    Die Formulare setzte ich mit .NET MAUI um und passte die Eingabefelder und Validierungen
+    an die Anforderungen der ETCS-Störmeldungen an. Für das Übermitteln und den Abruf der Meldungen
+    nutzte ich wiederum die REST-API und das Filtermodell des Disturbances-Microservice.
+    Abschließend ergänzte ich die Lokalisierungsdateien um die neuen Texte.
+
+    % TODO: Screenshot ETCS-Formular in der App
+
+\subsection{Übersicht von ETCS-Störmeldungen im Web Portal (Ticket \#180)}
+    \subsubsection{Aufgabenstellung}
+    Wie für die ATB-Störmeldungen (siehe Abschnitt~\ref{sec:atb-web}) sollte im Web Portal
+    eine Übersichtsseite mit Filterfunktion für ETCS-Störmeldungen erstellt werden.
+    Die Anforderungen an die Filter und die Speicherung der Filtereinstellungen entsprachen
+    denen der ATB-Störmeldungen.
+
+    \subsubsection{Lösung}
+    Für die Übersichtsseite konnte ich die Filterfelder, die Anbindung an das Filtermodell
+    der REST-API sowie die Speicherung der Filter im Local Storage aus der ATB-Übersicht übernehmen.
+    Angepasst wurde vor allem die Tabelle, die für ETCS-Störmeldungen die Fahrzeugnummer,
+    die Kurzbezeichnung, das Datum, die Angabe, ob sich die Störung auf der Betuweroute ereignete,
+    den Standort, die Ursache sowie die Ergänzungen des Triebfahrzeugführers anzeigt.
+
+    % TODO: Screenshot ETCS-Übersicht im Web Portal
+
+\subsection{Bearbeitung und Löschung von ETCS-Störmeldungen im Web Portal (Ticket \#183)}
+    \subsubsection{Aufgabenstellung}
+    Wie für die ATB-Störmeldungen (siehe Abschnitt~\ref{sec:atb-edit}) sollten ETCS-Störmeldungen
+    bearbeitet und gelöscht werden können. Die Anforderungen an die Berechtigungen entsprachen
+    denen der ATB-Störmeldungen.
+
+    \subsubsection{Lösung}
+    Auf der Bearbeitungsseite können nur die Angaben zur ETCS-Störung selbst bearbeitet werden.
+    Die allgemeinen Informationen der Meldung werden zwar angezeigt, sind jedoch nicht änderbar.
+    Dazu gehören die Fahrzeugnummer, das Datum, der Triebfahrzeugführer als Erstmelder,
+    die Zugnummer, gegebenenfalls der Name eines mitfahrenden Auszubildenden sowie die Angabe,
+    ob sich die Störung auf der Betuweroute ereignete. Das Löschen per Soft Delete sowie die
+    rollenbasierte Einschränkung wurden wie bei den ATB-Störmeldungen umgesetzt.
+
+    % TODO: Screenshots ETCS-Edit & ETCS-Delete im Web Portal
