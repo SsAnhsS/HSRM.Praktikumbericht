@@ -67,7 +67,29 @@
     sodass die Filterung serverseitig erfolgt. Alle eingegebenen Filterkriterien werden im Local Storage des Browsers 
     gespeichert, sodass sie beim nächsten Besuch der Seite wiederhergestellt werden. Hierfür nutzte 
     ich das Interface \texttt{ILocalStorageService} aus dem Paket \texttt{Blazored.LocalStorage}, um auf den lokalen Speicher des Browsers zuzugreifen.
+    Listing~\ref{lst:atb-filter} zeigt das Speichern und Wiederherstellen der Filter in gekürzter Form.
+    Der vollständige Quellcode befindet sich in Anhang~\ref{app:atb-filter}.
 
+\begin{lstlisting}[language={[Sharp]C}, caption={Speichern und Laden der Filter im Local Storage (gekürzt)}, label={lst:atb-filter}]
+protected override async Task OnParametersSetAsync()
+{
+    var savedJson = await LocalStorage
+        .GetItemAsStringAsync("filter.disturbancesatb");
+    if (!string.IsNullOrWhiteSpace(savedJson))
+    {
+        var saved = JsonSerializer.Deserialize<AtbFilterModel>(savedJson);
+        if (saved is not null) Filter = saved;
+    }
+    await GetPageAsync(1);
+}
+
+protected async Task ApplyFilter()
+{
+    await LocalStorage.SetItemAsStringAsync(
+        "filter.disturbancesatb", JsonSerializer.Serialize(Filter));
+    await GetPageAsync(1);
+}
+\end{lstlisting}
     % TODO: Need screenshots of ATB overview page on web
 
 \subsection{Bearbeitung und Löschung von ATB-Störmeldungen im Web Portal (Ticket \#185)}
@@ -82,7 +104,6 @@
     \subsubsection{Lösung}
     Zunächst implementierte ich die Bearbeitungsseite für ATB-Störmeldungen. Sie ist über eine
     Schaltfläche in jeder Zeile der Übersichtstabelle erreichbar.
-    Anschließend implementierte ich die Bearbeitungsseite für ATB-Störmeldungen.
     Die Seite zeigt die Details der ATB-Störmeldung an. Bearbeitet werden können
     jedoch nur die Störungsursache, die aus vier vordefinierten Ursachen ausgewählt wird,
     zwei Schalter für die Angaben \enquote{Fehlerhaft geschaltet?} und \enquote{Bremsventil geschlossen?} sowie
@@ -94,14 +115,27 @@
     Den hierfür verwendeten \texttt{JwtService} hatte mein Betreuer bereits zuvor implementiert.
     Die Schaltfläche zum Löschen wird in der Tabelle nur angezeigt, wenn der Benutzer die Rolle
     \enquote{Administrator} oder \enquote{Tenant Owner} besitzt. 
-    Der folgende Ausschnitt zeigt die entsprechende Prüfung der Rollen in der Tabelle:
-\begin{verbatim}
+    Listing~\ref{lst:atb-roles} zeigt die entsprechende Prüfung der Rollen in der Tabelle.
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Rollenabhängige Anzeige der Löschschaltfläche (gekürzt)}, label={lst:atb-roles}]
 @if (Roles is not null && (Roles.Contains("Administrator")
                         || Roles.Contains("TenantOwner")))
 {
     <DataGridButtonDelete Link="@deleteLink" />
 }
-\end{verbatim}
+...
+@code
+{
+    List<string>? Roles { get; set; } = new();
+    ...
+    protected override async Task OnInitializedAsync()
+    {
+        Roles = await JwtService.GetClaimRolesAsync();
+        ...
+    }
+}
+\end{lstlisting}
+
     Ein Klick auf diese Schaltfläche führt zur Löschseite. Dort wird ein Warnhinweis angezeigt,
     den der Benutzer bestätigen muss, bevor die Meldung gelöscht wird.
     Danach wird die REST-API aufgerufen, um die Meldung per Soft Delete zu löschen.

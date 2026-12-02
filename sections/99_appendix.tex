@@ -1,0 +1,96 @@
+\section{Filterung der ATB-Störmeldungen im Web Portal}
+\label{app:atb-filter}
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Laden, Speichern und Anwenden der Filter für ATB-Störmeldungen}, label={lst:app-atb-filter}]
+private AtbFilterModel Filter = new();
+private PageModel<AtbModel>? Model;
+...
+protected override async Task OnParametersSetAsync()
+{
+    ...
+    var savedJson = await LocalStorage.
+                          GetItemAsStringAsync("filter.disturbancesatb");
+    if (!string.IsNullOrWhiteSpace(savedJson))
+    {
+        try
+        {
+            var saved = JsonSerializer.
+                            Deserialize<AtbFilterModel>(savedJson);
+            if (saved is not null)
+            {
+                Filter.VkmCounter = saved.VkmCounter;
+                Filter.Group = saved.Group;
+                Filter.SearchUic = saved.SearchUic;
+                Filter.SearchFirstReporter = saved.SearchFirstReporter;
+                Filter.StartDate = saved.StartDate;
+                Filter.EndDate = saved.EndDate;
+                Filter.WithoutDeleted = saved.WithoutDeleted;
+            }
+        }
+        catch { }
+    }
+    else
+    {
+        Filter.WithoutDeleted = false;
+    }
+    await GetPageAsync(1);
+}
+
+protected async Task ApplyFilter()
+{
+    await LocalStorage.SetItemAsStringAsync
+                        ("filter.disturbancesatb",
+                        JsonSerializer.Serialize(Filter));
+    await GetPageAsync(1);
+}
+
+protected async Task ClearFilter()
+{
+    Filter = new AtbFilterModel();
+    await LocalStorage.RemoveItemAsync("filter.disturbancesatb");
+    await GetPageAsync(1);
+}
+
+protected async Task GetPageAsync(int pageNr)
+{
+    Filter.PageNr = pageNr;
+    Filter.TenantId = TenantId;
+    string atbPageUrl = $"/Disturbances/Atbs/?PageNr={Filter.PageNr}
+                            &PageSize={Filter.PageSize}
+                            &SearchUic={Filter.SearchUic}
+                            &SearchFirstReporter={Filter.SearchFirstReporter}
+                            &WithoutDeleted={!Filter.WithoutDeleted}";
+    if(TenantId is not null)
+    {
+        atbPageUrl += $"&TenantId={Filter.TenantId}";
+    }
+    if (Filter.StartDate is not null)
+    {
+        atbPageUrl += $"&StartDate={
+                        Filter.StartDate.Value.ToString("yyyy-MM-dd")
+                        }";
+    }
+    if (Filter.EndDate is not null)
+    {
+        atbPageUrl += $"&EndDate={
+                        Filter.EndDate.Value.ToString("yyyy-MM-dd")
+                        }";
+    }
+    if (!string.IsNullOrEmpty(Filter.Group))
+    {
+        atbPageUrl += $"&Group={Filter.Group}";
+    }
+    Model = await Client.GetRequestAsync<PageModel<AtbModel>>
+    (atbPageUrl, httpStatus =>
+        {
+            if (httpStatus != System.Net.HttpStatusCode.OK)
+            {
+                ToastService.ShowWarning(
+                    $"Loading Disturbances Atb. Error: {httpStatus}"
+                );
+            }
+        }
+    );
+    StateHasChanged();
+}
+\end{lstlisting}
