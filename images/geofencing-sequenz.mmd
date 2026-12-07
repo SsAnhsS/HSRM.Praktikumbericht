@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    participant LT as ILocationTrackingService
+    participant MS as GeofenceMonitorService
+    participant NS as IGeofencingNotificationService
+    participant GM as GeofencingsManager
+    participant OS as Betriebssystem
+    actor TF as Triebfahrzeugführer
+
+    loop ca. alle 2 Sekunden, auch im Hintergrund
+        LT-)MS: LocationChanged(location)
+        MS->>NS: CheckGeofencesAsync(location)
+        NS->>GM: RefreshNearbyGeofencesAsync(location)
+        Note over GM: 20 nächstgelegene Geofences bestimmen
+        GM-->>NS: NearestActivatedGeofenceShapes
+        Note over NS: Für jeden Geofence - Position im Polygon?<br/>War das Gerät zuvor darin - Abstand zur Kante ≤ 5 m<br/>gilt weiterhin als innerhalb
+        alt Übergang innerhalb → außerhalb und noch nicht gewarnt
+            NS->>OS: LocalNotificationCenter.Show(Warnung)
+            OS-->>TF: Benachrichtigung mit Warnton
+            NS-->>TF: Hinweisfenster in der App
+        end
+        Note over NS: PreviousState = CurrentState
+    end

@@ -1,0 +1,21 @@
+\section{Aktualisierung der Datenschutzerklärung (Ticket \#213)}
+
+    \subsubsection{Aufgabenstellung}
+    Durch neue Meldungsarten wie Verspätungen, Strandungen oder Geofencing war die
+    Datenschutzerklärung in App und Web Portal nicht mehr vollständig. Den neuen Text erarbeitete
+    der Geschäftsführer gemeinsam mit einem Rechtsanwalt für Datenschutz. Meine Aufgabe war es,
+    ihn in beide Anwendungen zu übernehmen. Für angemeldete Benutzer sollte dabei der jeweilige
+    Arbeitgeber als Verantwortlicher genannt werden und nur die für ihn relevanten Abschnitte
+    erscheinen.
+
+    \subsubsection{Lösung}
+    Auf der Infoseite der App wird abhängig vom Anmeldestatus eine von zwei Fassungen angezeigt.
+    Ohne Anmeldung erscheint eine allgemeine Fassung mit der TrainCloud GmbH als
+    Verantwortlicher. Nach der Anmeldung lädt die App anhand der Mandanten-ID aus dem \ac{JWT}
+    die Angaben des Arbeitgebers, etwa Anschrift und Datenschutzbeauftragten, über die REST-API.
+    Die Abschnitte zu den einzelnen Modulen, z.\,B. zur Standortabfrage im Hintergrund beim
+    Geofencing (siehe \cref{sec:geofencing-app}), blendete ich mit einem vorhandenen Converter
+    nur ein, wenn das Unternehmen die Funktion gebucht hat. Die Texte legte ich auf Deutsch und
+    Englisch als Ressourcendateien an und setzte dieselbe Logik im Web Portal um.
+
+    % TODO: Screenshot Datenschutzerklärung in der App

@@ -1,0 +1,44 @@
+\section{Strandungsmeldungen}
+Mit einer Strandungsmeldung meldet das Personal, dass ein Zug aufgrund einer Störung auf der
+Strecke liegen geblieben ist. Erfasst werden unter anderem Zugnummer, \ac{UIC}-Nummer, Ort,
+Zuglänge und -gewicht, Angaben zu Gefahrgut sowie die Art der Störung. Die Meldungsart war im
+Incidents-Microservice, in der mobilen Anwendung und im Web Portal bereits vorhanden. Während
+des Praktikums übernahm ich ihre Weiterentwicklung und Fehlerbehebung.
+
+\subsection{PDF-Download und Fehlerbehebungen (Ticket \#162)}
+
+    \subsubsection{Aufgabenstellung}
+    Wie bei den übrigen Meldungsarten sollten Benutzer ihre eigenen Strandungsmeldungen in der
+    mobilen Anwendung in einer Liste einsehen und das zugehörige PDF-Dokument öffnen können.
+    Außerdem waren mehrere Fehler im Service der Strandungsmeldungen zu beheben.
+
+    \subsubsection{Lösung}
+    Im Incidents-Microservice ergänzte ich den Endpunkt \texttt{GetDocuments}. Er ermittelt den
+    neuesten Export der Meldung, lädt die zugehörige PDF-Datei aus dem Cloud Storage und gibt sie
+    zurück. Der Dateiname enthält die \ac{VKM}-Nummer und die formatierte \ac{UIC}-Nummer, sodass
+    das Dokument eindeutig zugeordnet werden kann. In der mobilen Anwendung erstellte ich im
+    persönlichen Bereich eine Liste der eigenen Strandungsmeldungen sowie eine Seite, auf der das
+    PDF-Dokument über diesen Endpunkt abgerufen und angezeigt wird.
+
+    Bei den Fehlerbehebungen stellte ich fest, dass ein Export zwar erzeugt, aber nicht in der
+    Datenbank protokolliert wurde, da der neue Datensatz nicht gespeichert wurde. In der Filterung
+    ergänzte ich die Einschränkung auf die Meldungen des angemeldeten Benutzers, die für die Liste
+    in der mobilen Anwendung benötigt wird, sowie die Suche nach der \ac{UIC}-Nummer. Dabei
+    werden Leerzeichen und Bindestriche aus der Eingabe entfernt, sodass die Nummer unabhängig
+    von ihrer Schreibweise gefunden wird. Außerdem wird beim Bearbeiten einer Meldung nun der
+    bearbeitende Benutzer gespeichert.
+
+\subsection{Endzeit der Strandung (Ticket \#225)}
+
+    \subsubsection{Aufgabenstellung}
+    Zusätzlich zum Beginn sollte auch das Ende einer Strandung erfasst und im Web Portal
+    bearbeitet werden können.
+
+    \subsubsection{Lösung}
+    Ich ergänzte das Feld \texttt{EndTimeOfStranding} im Datenmodell, in der Revisionstabelle und
+    im Service und erstellte die zugehörige Datenbankmigration für PostgreSQL. Im Web Portal fügte
+    ich der Bearbeitungsseite ein Eingabefeld für die Endzeit hinzu und ergänzte die
+    Übersetzungen. Im PDF-Dokument der Meldung werden Beginn und Ende nun jeweils mit Datum und
+    Uhrzeit in mitteleuropäischer Zeit angezeigt.
+
+    % TODO: Screenshot Bearbeitungsseite mit Endzeit

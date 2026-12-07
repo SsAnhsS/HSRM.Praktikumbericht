@@ -3,23 +3,46 @@
 \subsection{Persönliche AVV-Störmeldungen in der mobilen Anwendung (Ticket \#159)}
 
     \subsubsection{Aufgabenstellung}
-    Die Datenmodelle für AVV-Störmeldungen waren im Disturbances-Microservice 
-    und neue Formulare für die Meldung von Störungen an der \ac{AVV} in der mobilen Anwendung
-    bereits vorhanden. Benutzer sollten ihre eigenen AVV-Störmeldungen in einer Liste 
-    auf dem persönlichen Bereich einsehen können.
+    Die Datenmodelle für AVV-Störmeldungen im Disturbances-Microservice sowie das Formular in
+    der mobilen Anwendung waren bereits vorhanden. Benutzer sollten ihre eigenen
+    AVV-Störmeldungen im persönlichen Bereich der App in einer Liste einsehen und das zugehörige
+    PDF-Dokument öffnen können.
 
     \subsubsection{Lösung}
-    Die Umsetzung erfolgte analog zur Liste der eigenen ATB-Störmeldungen
-    (siehe Abschnitt~\ref{sec:atb-app}). Ich erstellte im persönlichen Bereich der App eine
-    Listenansicht für AVV-Störmeldungen und rief die Daten über die REST-API des
-    Disturbances-Microservice ab. Dabei nutzte ich das vorhandene Filtermodell und übergab
-    die ID des angemeldeten Benutzers als Filterkriterium, sodass nur dessen eigene Meldungen
-    zurückgeliefert werden. Eine eigene Filterlogik in der App war daher nicht erforderlich.
+    Die Umsetzung erfolgte analog zur Liste der eigenen ATB-Störmeldungen (siehe
+    Abschnitt~\ref{sec:atb-app}). Ich stellte im persönlichen Bereich die Listenansicht für
+    AVV-Störmeldungen sowie eine Detailseite fertig, auf der das PDF-Dokument der Meldung über die
+    REST-API abgerufen und angezeigt wird.
+
+    Beim Testen fiel auf, dass in den persönlichen Listen nicht alle eigenen Meldungen erschienen,
+    da nach der falschen Benutzer-ID gefiltert wurde. Ich ergänzte den \texttt{JwtService} um eine
+    Methode, die die ID des Erstmelders aus den Claims des \ac{JWT} ausliest, und verwendete diese
+    als Filterkriterium. Die Korrektur übernahm ich auch für die persönlichen Listen der ATB-,
+    ETCS- und Zwangsbremsungsmeldungen.
 
     % TODO: Screenshot AVV-Liste in der App
 
-%\subsection{Chart on Overview & Edit form for AVV & Update function Send to Gcu on AVV on Web (Ticket \#179)}
+\subsection{Bearbeitung von AVV-Störmeldungen und Übermittlung an GCU (Tickets \#179 und \#184)}
 
+    \subsubsection{Aufgabenstellung}
+    Im Web Portal sollten AVV-Störmeldungen von Benutzern mit den Rollen \enquote{Tenant Owner}
+    oder \enquote{Tenant Wagenmeister} bearbeitet werden können. Außerdem sollte die Übermittlung
+    einer Meldung an das externe GCU-System unabhängig vom Anlegen der Meldung ausgelöst werden
+    können.
 
-\subsection{Bearbeitung und Löschung von AVV-Störmeldungen im Web Portal (Ticket \#184)}
-%Tenant Owner, Tenant Wagenmeister
+    \subsubsection{Lösung}
+    Die Bearbeitungsseite stellte ich nach demselben Prinzip wie bei den ATB-Störmeldungen fertig
+    (siehe Abschnitt~\ref{sec:atb-edit}). Angaben wie \ac{UIC}-Nummer, Halter, Zugnummer, Ort und
+    Datum des Schadens sind schreibgeschützt. Bearbeitet werden können vor allem die bis zu drei
+    Schadenscodes mit ihren Beschreibungen, ergänzende Hinweise, Angaben zum Schadensverursacher
+    sowie die Schadenskosten. Damit die Beschreibungen der Schadenscodes beim Speichern nicht
+    verloren gingen, erweiterte ich die Bearbeitungsmethode im Disturbances-Microservice
+    entsprechend.
+
+    Für die Übermittlung an GCU lagerte ich die bisher beim Anlegen ausgeführte Logik in einen
+    eigenen Endpunkt \texttt{SendToGcu} aus. Er prüft, ob für das Unternehmen Zugangsdaten
+    hinterlegt sind, und sendet das Schadensprotokoll an das GCU-System. Schlägt die Übermittlung
+    fehl, wird im Produktivbetrieb über den Message Bus automatisch eine E-Mail an das
+    Entwicklungsteam verschickt.
+
+    % TODO: Screenshot AVV-Bearbeitungsseite im Web Portal

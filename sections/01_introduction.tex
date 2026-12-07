@@ -75,42 +75,11 @@ sowie von Kunden entgegenzunehmen, die Ursache der Fehler zu untersuchen und die
 
 Die Arbeit erfolgte teilweise vor Ort und teilweise im Homeoffice. In der Regel arbeitete ich ein bis zwei Tage pro Woche im Unternehmen. Die restliche Arbeitszeit
 arbeitete ich remote. Die Kommunikation mit meinen Kollegen sowie die Aufgabenverteilung und der Austausch von Informationen über den aktuellen Arbeitsstand
-erfolgten überwiegend über Microsoft Teams. 
+erfolgten überwiegend über Microsoft Teams.
 
-\section{Programmiersprachen und Technologien}
-
-Während des Praktikums arbeitete ich sowohl an der mobilen Anwendung als auch am Web Portal. Beide Produkte basieren auf dem .NET-Ökosystem, 
-sodass C\# die zentrale Programmiersprache in allen Projekten war. Die Kommunikation zwischen den Anwendungen und dem Backend erfolgt über eine REST-API.
-
-\subsection{Programmier-, Auszeichnungs- und Stylesheet-Sprachen}
-\begin{itemize}
-    \item \textbf{C\#} – Hauptsprache für die Anwendungslogik in der mobilen Anwendung und im Web Portal
-    \item \textbf{XAML} – zur Beschreibung der Benutzeroberflächen in .NET MAUI
-    \item \textbf{CSS} – zur Gestaltung der Benutzeroberfläche des Web Portals
-    \item \textbf{JavaScript} – für browserseitige Funktionen, beispielsweise im Projekt \enquote{Geofencing-Benachrichtigung}, 
-                das später genauer beschrieben wird
-\end{itemize}
-
-\subsection{Frameworks und Technologien}
-\begin{itemize}
-    \item \textbf{.NET MAUI} – plattformübergreifendes Framework zur Entwicklung der mobilen Anwendung für Android und iOS 
-                auf Basis einer gemeinsamen C\#-Codebasis
-    \item \textbf{Blazor (ASP.NET Core)} – Framework zur Entwicklung des Web Portals
-    \item \textbf{REST-API} – Schnittstelle zur Kommunikation zwischen Frontend und Backend im JSON-Format
-\end{itemize}
-
-\subsection{Entwicklungswerkzeuge und Plattformen}
-\begin{itemize}
-    \item \textbf{Visual Studio} – Entwicklungsumgebung
-    \item \textbf{Android Emulator / Android-Testgeräte} – zum Testen der Anwendung unter Android
-    \item \textbf{Xcode / iOS-Simulator} – zum Erstellen und Testen der Anwendung unter iOS
-    \item \textbf{Google Play Console und App Store Connect (TestFlight)} – zur Verteilung von Testversionen
-            und zur Veröffentlichung der Anwendung
-    \item \textbf{Gitea} – zur Versionsverwaltung des Quellcodes. Über Gitea Actions werden Build-, Test-,
-            Codeanalyse- und Deployment-Prozesse automatisiert, unter anderem das Erstellen von Docker-Images
-            und NuGet-Paketen sowie die Veröffentlichung der Anwendung in den App-Stores.
-    \item \textbf{OpenProject} – Ticketsystem zur Verwaltung und Dokumentation der Aufgaben
-    \item \textbf{Microsoft Teams} – Kommunikation und Abstimmung im Team
-\end{itemize}
-
-\section{Überblick über die bearbeiteten Aufgaben}
+Technisch basieren beide Produkte auf dem .NET-Ökosystem, sodass C\# die zentrale
+Programmiersprache war. Die mobile Anwendung für Android und iOS entwickelte ich mit .NET MAUI
+in C\# und XAML, das Web Portal mit Blazor (ASP.NET Core) in C\# und CSS. Beide Anwendungen
+kommunizieren über REST-APIs mit den Microservices im Backend. Als Entwicklungsumgebung nutzte
+ich Visual Studio, der Quellcode wurde mit Gitea versioniert. Diagramme für die Dokumentation
+erstellte ich mit draw.io und Mermaid.

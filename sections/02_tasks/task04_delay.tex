@@ -1,0 +1,94 @@
+\section{Verspätungsmeldungen}
+
+\subsection{Datenmodelle für Verspätungsmeldungen im Incidents-Microservice (Ticket \#182)}
+\label{sec:delay-models}
+
+    \subsubsection{Aufgabenstellung}
+    Als neue Meldungsart sollten Verspätungsmeldungen im Incidents-Microservice umgesetzt werden.
+    Ein Kollege hatte hierfür bereits ein erstes Grundgerüst mit Datenmodellen, Validatoren,
+    Controller und Service angelegt, das ich übernahm und vollständig ausbaute. Dazu gehörte,
+    die Datenmodelle an die fachlichen Anforderungen anzupassen, die Datenbank zu erweitern und
+    die Funktionen mit Unit-Tests abzusichern.
+
+    \subsubsection{Lösung}
+    Die gemeinsamen Eigenschaften einer Verspätungsmeldung, etwa \ac{UIC}-Nummer, Zugnummer,
+    Beginn, Ort, Verspätungsursache und Hinweise, sind in der abstrakten Basisklasse
+    \texttt{AbstractDelayModel} zusammengefasst. Davon leiten sich \texttt{PostDelayModel} zum
+    Anlegen, \texttt{PatchDelayModel} zum Bearbeiten und \texttt{DelayModel} für die Rückgabe an
+    die Anwendungen ab. Die Verspätungsursache wird über die Aufzählung \texttt{EnumDelay} mit rund
+    55 vordefinierten Ursachen abgebildet, z.\,B. aus den Bereichen Netz, \ac{EVU} und externe
+    Einflüsse.
+
+    Im \texttt{PatchDelayModel} ersetzte ich die allgemeine Benutzer-ID durch getrennte Felder für
+    den Erstmelder und den zuletzt bearbeitenden Benutzer und ergänzte einen Kommentar des
+    Sicherheitsmanagers. Die ursprünglich vorgesehene Speicherung von Fotos entfernte ich aus
+    Modellen, Datenbank und Service. Später erweiterte ich die Basisklasse um das Ende der
+    Verspätung, sodass die Verspätungsminuten nicht mehr manuell eingegeben, sondern berechnet
+    werden (siehe Listing~\ref{lst:delay-minute}).
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Berechnung der Verspätungsminuten in \texttt{AbstractDelayModel} (gekürzt)}, label={lst:delay-minute}]
+public DateTime EndTime { get; set; } = DateTime.UtcNow;
+
+public int DelayMinute
+{
+    get
+    {
+        TimeSpan delay = EndTime - Date;
+        return (int)delay.TotalMinutes;
+    }
+    ...
+}
+\end{lstlisting}
+
+    Passend dazu erweiterte ich die auf FluentValidation basierenden Validatoren um die Regel, dass
+    das Ende der Verspätung nach deren Beginn liegen muss, und übersetzte die Fehlermeldungen in
+    Deutsch, Englisch, Niederländisch und Polnisch. In der Datenbank passte ich die mit Entity
+    Framework Core definierten Tabellen an, in denen jede Änderung einer Meldung als eigene
+    Revision gespeichert wird, und erstellte die zugehörige Migration. Außerdem erweiterte ich das
+    \texttt{DelayFilterModel} um die Filter, die später in der Übersicht im Web Portal genutzt
+    werden. Abschließend schrieb ich Unit-Tests mit MSTest, die eine Meldung über die REST-API
+    anlegen und bearbeiten und dabei den HTTP-Statuscode prüfen.
+
+\subsection{Verspätungsmeldungen in der mobilen Anwendung und im Web Portal (Ticket \#194)}
+
+    \subsubsection{Aufgabenstellung}
+    Analog zu den ATB-Störmeldungen (siehe Abschnitte~\ref{sec:atb-app} bis~\ref{sec:atb-edit})
+    sollten Formulare in der mobilen Anwendung sowie eine Übersichts-, Bearbeitungs- und
+    Löschfunktion im Web Portal umgesetzt werden.
+
+    \subsubsection{Lösung}
+    Die Umsetzung folgte demselben Vorgehen wie bei den ATB-Störmeldungen. Die Formulare in der
+    App band ich an die in Abschnitt~\ref{sec:delay-models} beschriebenen Modelle an. Für die
+    Übersicht im Web Portal übernahm ich Filter und Local-Storage-Speicherung aus der
+    ATB-Übersicht. Die Tabelle zeigt unter anderem \ac{VKM}-Nummer, \ac{UIC}-Nummer, Erstmelder,
+    Datum, Verspätung in Minuten, Ort und Ursache. Auf der Bearbeitungsseite sind nur das Ende der
+    Verspätung, die Ursache und der Kommentar des Sicherheitsmanagers änderbar; alle übrigen
+    Angaben sind schreibgeschützt. Soft Delete und rollenbasierte Löschberechtigung entsprechen
+    der ATB-Umsetzung.
+
+    % TODO: Screenshots App-Formular und Übersicht im Web Portal
+
+\subsection{Auswertung und CSV-Export von Verspätungsmeldungen (Ticket \#196)}
+
+    \subsubsection{Aufgabenstellung}
+    Auf der Übersichtsseite sollte ein Balkendiagramm die Anzahl der Meldungen je
+    Verspätungsursache darstellen. Zudem sollten Benutzer mit der Rolle \enquote{Administrator}
+    oder \enquote{Tenant Owner} die Meldungen als CSV-Datei exportieren können. Beide Funktionen
+    sollten die aktuellen Filtereinstellungen berücksichtigen.
+
+    \subsubsection{Lösung}
+    Im Incidents-Microservice ergänzte ich zwei Endpunkte, die dasselbe Filtermodell wie die
+    Übersicht erhalten. \texttt{GetRootCauseCounts} gruppiert die gefilterten Meldungen nach
+    Ursache und liefert deren Anzahl zurück; im Web Portal stellte ich das Ergebnis mit
+    \texttt{DxChart} von DevExpress als Balkendiagramm dar, das sich bei geänderten Filtern
+    automatisch anpasst. \texttt{GetRevisionCsv} erzeugt aus der jeweils neuesten Revision der
+    gefilterten Meldungen eine CSV-Datei mit Semikolon als Trennzeichen. Da Semikolons und
+    Zeilenumbrüche in Freitextfeldern die Dateistruktur zerstörten, werden diese Zeichen vorher
+    ersetzt.
+
+    Die Schaltfläche zum Herunterladen wird wie die Löschschaltfläche der ATB-Störmeldungen nur
+    für berechtigte Rollen angezeigt (siehe Listing~\ref{lst:atb-roles}). Die Datei wird über
+    JavaScript-Interop im Browser heruntergeladen; die verwendeten Filter werden in den
+    Dateinamen übernommen.
+
+    % TODO: Screenshot Balkendiagramm und Download-Schaltfläche

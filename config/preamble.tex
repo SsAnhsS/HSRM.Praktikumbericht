@@ -31,6 +31,7 @@
 \definecolor{hsrmlink}{HTML}{341D48}
 
 \usepackage{graphicx}
+\usepackage{rotating} % sidewaysfigure für breite Diagramme im Querformat
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{enumitem}
@@ -183,3 +184,12 @@
 }
 \lstset{style=praktikumsberichtlisting}
 \renewcommand{\lstlistlistingname}{Quellcodeverzeichnis}
+% JavaScript ist in listings nicht vordefiniert
+\lstdefinelanguage{JavaScript}{
+    morekeywords={function, let, const, var, return, if, else, for, while, true, false, null, async, await},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]",
+    morestring=[b]'
+}

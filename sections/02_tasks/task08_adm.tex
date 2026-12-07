@@ -1,0 +1,103 @@
+\section{Überwachungsprotokolle für Triebfahrzeugführer}
+Bei einer Überwachungsfahrt fährt ein Prüfer, etwa ein Sicherheitsmanager oder betrieblicher
+Bewerter, auf dem Triebfahrzeug mit und überprüft die Arbeitsweise eines Triebfahrzeugführers.
+Bisher wurde dafür das mehrseitige Papierformular \enquote{Überwachungsprotokoll
+Triebfahrzeugführer (Überwachungsfahrt auf dem Triebfahrzeug)} ausgefüllt. Im System trägt diese Meldungsart
+die Bezeichnung \enquote{Accompany Drive Monitoring}. Ich setzte sie vollständig um, vom
+Datenmodell im Incidents-Microservice über das Formular in der mobilen Anwendung bis zu
+Übersicht, Bearbeitung und Löschung im Web Portal.
+
+\subsection{Datenmodell auf Grundlage des Papierformulars (Ticket \#227)}
+\label{sec:adm-model}
+
+    \subsubsection{Aufgabenstellung}
+    Als Grundlage diente das bisher verwendete Papierformular. Es sollte in ein Datenmodell
+    überführt werden, und im Incidents-Microservice sollten Datenbank, Service und REST-API
+    für die neue Meldungsart entstehen.
+
+    \subsubsection{Lösung}
+    Zunächst analysierte ich das Papierformular und gliederte es in Abschnitte, z.\,B. allgemeine
+    Angaben zur Fahrt, Prüfung von Dokumenten und Ausrüstung, Zugvorbereitung, Beobachtungen
+    während der Fahrt, Abstellen des Zuges, Leistungsbewertung, erforderliche Maßnahmen wie
+    Alkohol- oder Drogentests sowie die Unterschriften. Daraus entstand die Basisklasse
+    \texttt{AbstractAccompanyDriveMonitoringModel} mit über 100 Eigenschaften. Davon leiten sich,
+    wie bei den übrigen Meldungsarten, Modelle für das Anlegen, Bearbeiten und Zurückgeben ab.
+
+    Die meisten Prüfpunkte wiederholen sich im Formular in ähnlicher Form. Ich bildete sie daher
+    über wenige wiederverwendbare Typen ab (siehe Listing~\ref{lst:adm-status}): Abläufe werden
+    als korrekt, nicht korrekt oder nicht geprüft bewertet, mitzuführende Dokumente und
+    Ausrüstung als vorhanden, unvollständig, nicht vorhanden oder nicht geprüft. Bei
+    Ausrüstungsgegenständen kann zusätzlich eine Notiz erfasst werden. Wo das Formular eine Mehrfachauswahl vorsieht, etwa bei den geprüften
+    Zugbeeinflussungssystemen, verwendete ich Flags-Aufzählungen bzw.\ Dictionaries.
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Wiederverwendbare Typen für die Prüfpunkte (gekürzt)}, label={lst:adm-status}]
+public enum EnumOperationStatus
+{ None = 0, Correct = 1, NotCorrect = 2, NotChecked = 3 }
+
+public enum EnumEquipmentStatus
+{ Unknown = 0, Present = 1, NotComplete = 2,
+  NotPresent = 3, NotChecked = 4 }
+
+public class EquipmentStatusItem
+{
+    public EnumEquipmentStatus Status { get; set; }
+    public string? Note { get; set; }
+}
+\end{lstlisting}
+
+    In der Datenbank legte ich mit Entity Framework Core die Tabellen für Meldungen, Revisionen
+    und Exporte an und erstellte die Migrationen für SQLite und PostgreSQL. Zusammengesetzte
+    Werte wie \texttt{EquipmentStatusItem} werden als JSON gespeichert. Die Unterschriften des
+    Prüfers und des Triebfahrzeugführers werden als PNG-Bilder im Cloud Storage abgelegt; in der
+    Datenbank wird nur der Pfad gespeichert. Den Service setzte ich mit Abrufen, Anlegen,
+    Bearbeiten, Soft Delete und dem Export als PDF-Dokument mit QuestPDF um. Ein Filtermodell
+    ermöglicht die Suche nach Prüfer, Triebfahrzeugführer und \ac{UIC}-Nummer. Validatoren prüfen
+    unter anderem die \ac{UIC}-Nummer, die Auswahl von Prüfer und Triebfahrzeugführer sowie
+    dessen Funktion. Abschließend schrieb ich Unit-Tests und ergänzte die Lokalisierung.
+
+\subsection{Formular in der mobilen Anwendung (Ticket \#227)}
+
+    \subsubsection{Aufgabenstellung}
+    In der mobilen Anwendung sollte das Überwachungsprotokoll digital ausgefüllt und
+    unterschrieben werden können. Die eigenen Protokolle sollten im persönlichen Bereich
+    angezeigt, als PDF angesehen und bearbeitet werden können. Das Formular sollte nur Benutzern
+    mit den Rollen \enquote{Administrator}, \enquote{Tenant Owner} oder \enquote{Tenant
+    Operational Evaluator} zur Verfügung stehen.
+
+    \subsubsection{Lösung}
+    Das Formular setzte ich in .NET MAUI nach dem MVVM-Muster mit einer XAML-Seite und einem
+    zugehörigen ViewModel um. Es folgt dem Aufbau des Papierformulars, sodass sich die
+    Prüfer schnell zurechtfinden. Die Prüfpunkte werden über Radiobuttons bewertet. Den
+    Triebfahrzeugführer wählt der Prüfer aus einer Liste der Benutzer seines Unternehmens aus.
+    Am Ende unterschreiben beide direkt auf dem Bildschirm über ein Unterschriftenfeld. Vor dem
+    Absenden wird das Modell mit dem Validator aus dem Microservice geprüft, und fehlerhafte
+    Felder werden direkt im Formular markiert.
+
+    Im persönlichen Bereich ergänzte ich eine Liste der eigenen Protokolle, die über das
+    Filtermodell mit der ID des angemeldeten Benutzers abgerufen werden. Von dort aus kann ein
+    Protokoll als PDF angesehen oder über eine Bearbeitungsseite geändert werden.
+
+    % TODO: Screenshots Formular und Unterschriftenfeld in der App
+
+\subsection{Übersicht, Bearbeitung und Löschung im Web Portal (Ticket \#227)}
+
+    \subsubsection{Aufgabenstellung}
+    Analog zu den ATB-Störmeldungen (siehe Abschnitte~\ref{sec:atb-web} und~\ref{sec:atb-edit})
+    sollten die Protokolle im Web Portal angezeigt, gefiltert, bearbeitet und gelöscht werden
+    können.
+
+    \subsubsection{Lösung}
+    Die Übersichtsseite zeigt unter anderem Prüfer, Triebfahrzeugführer, \ac{UIC}-Nummer,
+    Beginn und Ort der Fahrt, die Leistungsbewertung und die erforderlichen Maßnahmen. Filter und
+    deren Speicherung im Local Storage übernahm ich aus der ATB-Übersicht. Über eine Schaltfläche
+    kann das PDF-Dokument heruntergeladen werden. Die Schaltflächen zum Bearbeiten und Löschen
+    werden wie bei den ATB-Störmeldungen abhängig von den Rollen des Benutzers angezeigt.
+
+    Da die Bearbeitungsseite sehr viele gleichartige Prüfpunkte enthält, erstellte ich
+    wiederverwendbare Blazor-Komponenten für eine Tabellenzeile mit den jeweiligen
+    Radiobuttons, z.\,B. \texttt{OperationStatusRow} und \texttt{EquipmentStatusRow}. Dadurch
+    blieb die Seite trotz des Umfangs übersichtlich. Angaben wie Prüfer und Triebfahrzeugführer
+    sind schreibgeschützt, die Unterschriften werden als Bild angezeigt. Zusätzlich kann der
+    Sicherheitsmanager das Protokoll zur Kenntnis nehmen und eine Notiz hinzufügen.
+
+    % TODO: Screenshots Übersicht und Bearbeitungsseite im Web Portal

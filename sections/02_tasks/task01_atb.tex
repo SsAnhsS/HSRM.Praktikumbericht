@@ -4,71 +4,48 @@
 \label{sec:atb-app}
 
     \subsubsection{Aufgabenstellung}
-    In der mobilen Anwendung sollten neue Formulare für die Meldung von Störungen an der \ac{ATB}
-    implementiert werden. Die Formulare sollten nur für Unternehmen verfügbar sein, die für die
-    Nutzung von ATB-Störmeldungen freigeschaltet sind. Zusätzlich sollten Benutzer ihre eigenen
-    Meldungen in einer Liste einsehen können.
-    Die Datenmodelle für ATB-Störmeldungen waren im Disturbances-Microservice bereits vorhanden,
-    sodass die Formulare nur noch in der App umgesetzt und an den entsprechenden Stellen
-    eingebunden werden mussten.
+    In der mobilen Anwendung sollten Formulare für die Meldung von Störungen an der \ac{ATB}
+    implementiert werden, die nur für freigeschaltete Unternehmen verfügbar sind. Zusätzlich
+    sollten Benutzer ihre eigenen Meldungen in einer Liste einsehen können. Die Datenmodelle
+    waren im Disturbances-Microservice bereits vorhanden.
 
     \subsubsection{Lösung}
-    Zunächst arbeitete ich mich in den bestehenden Code ein und analysierte die bereits vorhandenen
-    Datenmodelle für ATB-Störmeldungen im Disturbances-Microservice.
+    Nach der Einarbeitung in die vorhandenen Datenmodelle setzte ich die Formulare mit .NET MAUI
+    in XAML und C\# um, sodass sie unter Android und iOS zur Verfügung stehen. Pflichtfelder sind
+    unter anderem die vollständige \ac{UIC}-Nummer des Wagens, Datum und Uhrzeit, der Ort sowie
+    die Zugnummer. Die Daten werden über die REST-API an den Disturbances-Microservice übermittelt.
+    Für die Liste der eigenen Meldungen nutzte ich das vorhandene Filtermodell des Microservice
+    und übergab lediglich die ID des angemeldeten Benutzers, sodass keine eigene Filterlogik in der
+    App notwendig war.
 
-    Anschließend setzte ich die Formulare mit .NET MAUI in XAML und C\# um.
-    Dadurch stehen sie sowohl unter Android als auch unter iOS zur Verfügung.
-    Die Eingabefelder und Validierungen wurden gemäß den Anforderungen an ATB-Störmeldungen gestaltet.
-    Zum Beispiel wurden die vollständige \ac{UIC}-Nummer des Wagens, die Datums- und Uhrzeitangaben, 
-    der Ort sowie die Zugnummer als Pflichtfelder definiert.
-    Die eingegebenen Daten werden über die REST-API an den Disturbances-Microservice übermittelt.
-    Nach dem Absenden kann der Benutzer seine eigenen Meldungen in einer Liste einsehen.
-    Die Daten rief ich dazu über die REST-API des Disturbances-Microservice ab. Da dieser
-    bereits ein Filtermodell bereitstellt, war keine eigene Filterlogik in der App notwendig.
-    Beim Abruf wird lediglich die ID des angemeldeten Benutzers als Filterkriterium übergeben,
-    sodass der Microservice nur die Meldungen dieses Benutzers zurückliefert.
+    Abschließend ergänzte ich die Lokalisierungsdateien für Deutsch, Englisch und Niederländisch.
+    Bei der fachspezifischen Eisenbahnterminologie nutzte ich KI-Werkzeuge als Unterstützung; die
+    Übersetzungen wurden von meinem Betreuer fachlich geprüft.
 
-    % TODO: Example code snippet for REST API call to Disturbances-Microservice
-    
-    Abschließend aktualisierte ich die Lokalisierungsdateien für Deutsch, Englisch und Niederländisch.
-    Bei der Übersetzung der fachspezifischen Eisenbahnterminologie nutzte ich KI-Werkzeuge
-    als Unterstützung. Die Übersetzung wurde von meinem Betreuer überprüft und angepasst, 
-    um die fachliche Korrektheit sicherzustellen.
-
-    % TODO: Need screenshot of mobile app for ATB form and list view
+    % TODO: Screenshot ATB-Formular und Liste in der App
 
 \subsection{Übersicht von ATB-Störmeldungen im Web Portal (Ticket \#180)}
 \label{sec:atb-web}
 
     \subsubsection{Aufgabenstellung}
-    Im Web Portal sollte die Übersichtsseite erstellt werden, um eine Liste aller ATB-Störmeldungen anzuzeigen, 
-    die von allen Benutzern desselben Unternehmens eingereicht wurden.
-    Über Eingabefelder sollten die Meldungen nach verschiedenen Kriterien gefiltert werden können. 
-    Die Filtereinstellungen sollten gespeichert und in der nächsten Sitzung wiederhergestellt werden.
+    Im Web Portal sollte eine Übersichtsseite alle ATB-Störmeldungen des eigenen Unternehmens
+    anzeigen. Die Meldungen sollten filterbar sein, und die Filtereinstellungen sollten in der
+    nächsten Sitzung wiederhergestellt werden.
 
     \subsubsection{Lösung}
-    Im ersten Schritt erstellte ich die Übersichtsseite für ATB-Störmeldungen im Web Portal mit Blazor.
-    Alle ATB-Störmeldungen werden über die REST-API des Disturbances-Microservice abgerufen 
-    und in einer Tabelle angezeigt. Dabei wird das vorhandene Filtermodell genutzt und die
-    Tenant-ID des angemeldeten Benutzers übergeben, sodass nur Meldungen des eigenen Unternehmens
-    angezeigt werden.
+    Die Übersichtsseite erstellte ich mit Blazor. Die Meldungen werden über die REST-API des
+    Disturbances-Microservice abgerufen, wobei die Tenant-ID des angemeldeten Benutzers an das
+    vorhandene Filtermodell übergeben wird, sodass nur Meldungen des eigenen Unternehmens
+    erscheinen. Die Tabelle zeigt unter anderem Fahrzeugnummer, Datum, Standort, Ursache und
+    ATB-Störcode, ist nach dem Datum der letzten Änderung sortiert und seitenweise aufgeteilt.
 
-    In der Tabelle werden die wichtigsten Informationen der ATB-Störmeldungen angezeigt, 
-    wie z.\,B. die Fahrzeugnummer, Kurzbezeichnung, Datum, Standort, Ursache, ATB-Störcode 
-    und die Ergänzungen des Triebfahrzeugführers. Die Tabelle ist nach dem Datum der letzten Änderung sortiert.
-    Pro Seite werden zehn Meldungen angezeigt. Die Benutzer können die Seiten wechseln, 
-    um weitere Meldungen anzuzeigen.
-
-    Für die Filterung der Meldungen implementierte ich Eingabefelder für die \ac{VKM}-Nummer,
-    den Unternehmensteil, die Fahrzeugnummer, die ID des ersten Meldenden und den Zeitraum des Meldedatums.
-    Die im System als \ac{VKM}-Nummer bezeichnete Angabe ist eine fortlaufende Nummer,
-    die jede Meldung innerhalb eines Unternehmens eindeutig kennzeichnet.
-    Die eingegebenen Filterkriterien werden ebenfalls an das Filtermodell der REST-API übergeben,
-    sodass die Filterung serverseitig erfolgt. Alle eingegebenen Filterkriterien werden im Local Storage des Browsers 
-    gespeichert, sodass sie beim nächsten Besuch der Seite wiederhergestellt werden. Hierfür nutzte 
-    ich das Interface \texttt{ILocalStorageService} aus dem Paket \texttt{Blazored.LocalStorage}, um auf den lokalen Speicher des Browsers zuzugreifen.
-    Listing~\ref{lst:atb-filter} zeigt das Speichern und Wiederherstellen der Filter in gekürzter Form.
-    Der vollständige Quellcode befindet sich in Anhang~\ref{app:atb-filter}.
+    Gefiltert werden kann nach \ac{VKM}-Nummer, Unternehmensteil, Fahrzeugnummer, Erstmelder und
+    Zeitraum. Die \ac{VKM}-Nummer ist dabei eine fortlaufende Nummer, die jede Meldung innerhalb
+    eines Unternehmens eindeutig kennzeichnet. Die Filterung erfolgt serverseitig über das
+    Filtermodell. Die Filterkriterien werden mit \texttt{ILocalStorageService} aus dem Paket
+    \texttt{Blazored.LocalStorage} im Local Storage des Browsers gespeichert und beim nächsten
+    Besuch wiederhergestellt (siehe Listing~\ref{lst:atb-filter}, vollständig in
+    Anhang~\ref{app:atb-filter}).
 
 \begin{lstlisting}[language={[Sharp]C}, caption={Speichern und Laden der Filter im Local Storage (gekürzt)}, label={lst:atb-filter}]
 protected override async Task OnParametersSetAsync()
@@ -90,32 +67,27 @@ protected async Task ApplyFilter()
     await GetPageAsync(1);
 }
 \end{lstlisting}
-    % TODO: Need screenshots of ATB overview page on web
+    % TODO: Screenshot ATB-Übersicht im Web Portal
 
 \subsection{Bearbeitung und Löschung von ATB-Störmeldungen im Web Portal (Ticket \#185)}
 \label{sec:atb-edit}
     \subsubsection{Aufgabenstellung}
-    Jede ATB-Störmeldung sollte bearbeitet und gelöscht werden können.
-    Alle Benutzer, die die Rolle \enquote{Tenant Owner}, \enquote{Tenant User} 
-    oder \enquote{Tenant Driver Trainer} haben, sollten die Meldungen bearbeiten können.
-    Das Löschen von Meldungen sollte jedoch nur Benutzern mit der Rolle \enquote{Administrator} von TrainCloud
-    sowie Benutzern mit der Rolle \enquote{Tenant Owner} möglich sein.
+    ATB-Störmeldungen sollten von Benutzern mit den Rollen \enquote{Tenant Owner},
+    \enquote{Tenant User} oder \enquote{Tenant Driver Trainer} bearbeitet werden können. Das
+    Löschen sollte nur Administratoren von TrainCloud und Benutzern mit der Rolle
+    \enquote{Tenant Owner} möglich sein.
 
     \subsubsection{Lösung}
-    Zunächst implementierte ich die Bearbeitungsseite für ATB-Störmeldungen. Sie ist über eine
-    Schaltfläche in jeder Zeile der Übersichtstabelle erreichbar.
-    Die Seite zeigt die Details der ATB-Störmeldung an. Bearbeitet werden können
-    jedoch nur die Störungsursache, die aus vier vordefinierten Ursachen ausgewählt wird,
-    zwei Schalter für die Angaben \enquote{Fehlerhaft geschaltet?} und \enquote{Bremsventil geschlossen?} sowie
-    der ATB-Störcode. Zusätzlich kann ein Kommentar des Sicherheitsmanagers eingegeben werden.
-    Die Änderungen werden über die REST-API an den Disturbances-Microservice übermittelt. 
+    Die Bearbeitungsseite ist über eine Schaltfläche in jeder Tabellenzeile erreichbar und zeigt
+    alle Details der Meldung an. Bearbeitet werden können nur die Störungsursache (eine von vier
+    vordefinierten Ursachen), die Schalter \enquote{Fehlerhaft geschaltet?} und
+    \enquote{Bremsventil geschlossen?}, der ATB-Störcode sowie ein Kommentar des
+    Sicherheitsmanagers.
 
-    Die Einschränkung des Löschens auf berechtigte Benutzer setzte ich in der Blazor-Oberfläche um.
-    Dazu werden die Rollen des angemeldeten Benutzers aus den Claims seines \ac{JWT} ausgelesen.
-    Den hierfür verwendeten \texttt{JwtService} hatte mein Betreuer bereits zuvor implementiert.
-    Die Schaltfläche zum Löschen wird in der Tabelle nur angezeigt, wenn der Benutzer die Rolle
-    \enquote{Administrator} oder \enquote{Tenant Owner} besitzt. 
-    Listing~\ref{lst:atb-roles} zeigt die entsprechende Prüfung der Rollen in der Tabelle.
+    Für die Einschränkung des Löschens werden die Rollen des angemeldeten Benutzers aus den Claims
+    seines \ac{JWT} ausgelesen; den dafür verwendeten \texttt{JwtService} hatte mein Betreuer
+    bereits implementiert. Die Löschschaltfläche wird nur bei der Rolle \enquote{Administrator}
+    oder \enquote{Tenant Owner} angezeigt (siehe Listing~\ref{lst:atb-roles}).
 
 \begin{lstlisting}[language={[Sharp]C}, caption={Rollenabhängige Anzeige der Löschschaltfläche (gekürzt)}, label={lst:atb-roles}]
 @if (Roles is not null && (Roles.Contains("Administrator")
@@ -136,11 +108,8 @@ protected async Task ApplyFilter()
 }
 \end{lstlisting}
 
-    Ein Klick auf diese Schaltfläche führt zur Löschseite. Dort wird ein Warnhinweis angezeigt,
-    den der Benutzer bestätigen muss, bevor die Meldung gelöscht wird.
-    Danach wird die REST-API aufgerufen, um die Meldung per Soft Delete zu löschen.
-    Beim Soft Delete wird die Meldung nicht aus der Datenbank entfernt, sondern lediglich als
-    gelöscht markiert. Über einen Schalter in der Übersicht können gelöschte ATB-Störmeldungen bei
-    Bedarf wieder eingeblendet werden.
+    Vor dem Löschen muss der Benutzer einen Warnhinweis bestätigen. Anschließend wird die Meldung
+    über die REST-API per Soft Delete gelöscht, also nur als gelöscht markiert. Über einen
+    Schalter in der Übersicht lassen sich gelöschte Meldungen bei Bedarf wieder einblenden.
 
-    %TODO: Screenshots ETCS-Edit & ETCS-Delete im Web Portal
+    % TODO: Screenshots ATB-Bearbeitung und -Löschung im Web Portal

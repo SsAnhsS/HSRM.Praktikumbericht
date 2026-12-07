@@ -1,0 +1,161 @@
+\section{Geofencing-Benachrichtigungen}
+Beim Geofencing wird um ein geografisches Gebiet eine virtuelle Grenze gelegt. Verlässt ein Gerät
+dieses Gebiet, wird eine vordefinierte Aktion ausgelöst. Bei TrainCloud soll damit vor allem der
+Triebfahrzeugführer rechtzeitig erinnert werden, z.\,B. an Stellen, an denen der Stromabnehmer
+gesenkt werden muss. So soll das Risiko menschlicher Fehler bei sicherheitsrelevanten Abläufen
+sinken. Die Geofences werden im Web Portal verwaltet, die Benachrichtigungen erfolgen in der
+mobilen Anwendung, auch wenn diese nicht im Vordergrund geöffnet ist. Diese Funktion setzte ich
+vollständig um, von der Konzeption über den Microservice bis zur mobilen Anwendung und zum Web
+Portal.
+
+\subsection{Konzeption und Datenmodell (Ticket \#195)}
+
+    \subsubsection{Aufgabenstellung}
+    Zu Beginn sollten die Anforderungen an das neue System festgehalten und anschließend das
+    Datenmodell sowie die REST-API im Disturbances-Microservice umgesetzt werden.
+
+    \subsubsection{Lösung}
+    Zunächst verfasste ich ein Architekturdokument, in dem ich die funktionalen Anforderungen an
+    Web Portal und mobile Anwendung, den Ablauf der Hintergrundüberwachung sowie
+    nicht-funktionale Anforderungen wie die Unterstützung von Android und iOS, die
+    Synchronisierung der Daten und eine einheitliche Benutzeroberfläche beschrieb. Darin hielt
+    ich auch fest, dass Standortdaten ausschließlich für diese Funktion verwendet und weder
+    gespeichert noch weitergegeben werden. Zur Veranschaulichung erstellte ich ein
+    Klassendiagramm mit draw.io sowie ein Sequenzdiagramm mit Mermaid (siehe
+    Abbildungen~\ref{fig:geofencing-classes} und~\ref{fig:geofencing-sequence}).
+
+    Auf dieser Grundlage legte ich im Disturbances-Microservice das Datenmodell mit Revisionen,
+    den Service, den Controller, ein Filtermodell und einen Validator an. In der ersten Version
+    bestand ein Geofence aus einem Mittelpunkt mit Breiten- und Längengrad, einem Durchmesser und
+    der \ac{UIC}-Nummer des Fahrzeugs, für das er gelten sollte. Nach ersten Tests mit dem
+    Betreuer senkte ich den Mindestdurchmesser von 100 auf 10 Meter.
+
+\subsection{Verwaltung der Geofences im Web Portal (Ticket \#195)}
+
+    \subsubsection{Aufgabenstellung}
+    Bevor die mobile Anwendung einen Standort überwachen kann, müssen die Geofences angelegt
+    sein. Im Web Portal sollten sie daher angezeigt, angelegt, bearbeitet und gelöscht werden
+    können.
+    Die Fläche eines Geofence sollte dabei direkt auf einer Karte festgelegt werden.
+
+    \subsubsection{Lösung}
+    Für die Karte erstellte ich eine wiederverwendbare Blazor-Komponente auf Basis von
+    OpenStreetMap und der JavaScript-Bibliothek Leaflet, die über JavaScript-Interop
+    angesteuert wird. Ein Geofence wurde als Markierung mit einem Kreis dargestellt, dessen
+    Durchmesser im Formular festgelegt wird; der Kartenausschnitt passt sich automatisch an die
+    Größe des Kreises an. Anlegen, Bearbeiten und Löschen sind nur Benutzern mit der Rolle
+    \enquote{Tenant Owner} oder \enquote{Tenant Dispatcher} erlaubt.
+
+    % TODO: Screenshot Karte mit Kreis im Web Portal
+
+\subsection{Hintergrundüberwachung in der mobilen Anwendung (Tickets \#195 und \#223)}
+\label{sec:geofencing-app}
+
+    \subsubsection{Aufgabenstellung}
+    Die mobile Anwendung sollte den Standort im Hintergrund überwachen und den
+    Triebfahrzeugführer mit einer Benachrichtigung warnen, sobald er einen Geofence verlässt.
+    Die Überwachung sollte nur aktiv sein, wenn sich der Benutzer tatsächlich auf dem Fahrzeug
+    befindet, sein Fahrzeugbuch also den Status \enquote{Vorbereitung} hat.
+
+    \subsubsection{Lösung}
+    Die gemeinsame Logik setzte ich plattformunabhängig in C\# um. Beim Start prüft der
+    \texttt{GeofencingsManager}, ob das Fahrzeugbuch des Benutzers im Status
+    \enquote{Vorbereitung} ist, und lädt in diesem Fall die im Web Portal angelegten Geofences
+    für das Fahrzeug über die REST-API. Damit die Berechnung bei vielen Geofences effizient bleibt, werden bei
+    jeder Standortänderung nur die 20 nächstgelegenen berücksichtigt.
+
+    Plattformspezifisch war vor allem der Betrieb im Hintergrund, für den ich mich zunächst
+    in die Dokumentation zur Standortermittlung und Berechtigungen
+    einarbeitete~\cite{maui-geolocation,android-location-permissions}.
+    Unter Android startete ich dafür einen Foreground Service vom Typ \enquote{Location}, der
+    eine dauerhafte Benachrichtigung anzeigt, damit das System die App nicht beendet. Unter iOS
+    aktivierte ich Standortaktualisierungen im Hintergrund und fragte die Berechtigung
+    \enquote{Immer} ab.
+
+    Der Standort wird etwa alle zwei Sekunden aktualisiert. Für jede neue Position berechnet
+    die App den Abstand zum Mittelpunkt der Geofences und
+    bestimmt daraus den Zustand \enquote{innerhalb} oder \enquote{außerhalb}. Eine Warnung wird
+    nur beim Übergang von innerhalb nach außerhalb ausgelöst, und zwar einmalig als
+    lokale Benachrichtigung~\cite{maui-local-notifications,android-notifications} und
+    zusätzlich als Hinweisfenster in der App. Den Warnton, der dabei
+    abgespielt wird, setzte ein Kollege um. Beim Testen zeigte sich,
+    dass GPS-Ungenauigkeiten direkt an der Grenze zu mehrfachen Warnungen führten. Deshalb wird
+    der Radius für einen Geofence, in dem sich das Gerät bereits befindet, um einen Puffer von
+    fünf Metern vergrößert. Erst wenn das Gerät diesen Puffer verlässt, gilt es als außerhalb.
+
+    Abbildung~\ref{fig:geofencing-classes} zeigt die beteiligten Klassen der mobilen Anwendung.
+    Plattformspezifische Teile wie das Starten der Überwachung und die Standortermittlung sind
+    hinter Interfaces gekapselt und jeweils für Android und iOS implementiert, während
+    \texttt{GeofencingsManager}, \texttt{GeofenceMonitorService} und die Auswertung der Zustände
+    gemeinsam genutzt werden.
+
+\begin{sidewaysfigure}
+    \centering
+    \includegraphics[width=\textheight]{images/Geofencings Diagramms-Geofencings Klassendiagramm.drawio.png}
+    \caption{Klassendiagramm der Hintergrundüberwachung in der mobilen Anwendung}
+    \label{fig:geofencing-classes}
+\end{sidewaysfigure}
+
+    % TODO: Screenshot Benachrichtigung in der App
+
+    Damit war die erste Version der Funktion im Web Portal und in der mobilen Anwendung
+    abgeschlossen. Für die Einführung bei den Kunden erstellte ich anschließend ein
+    Anleitungsvideo, das das Anlegen von Geofences im Web Portal und die Benachrichtigung in der
+    App zeigt.\footnote{\url{https://youtu.be/Bm6JGyTZ9cI?si=1A5TDSr648cBJoqP}}
+
+\subsection{Umstellung auf polygonförmige Geofences (Tickets \#223 und \#228)}
+
+    \subsubsection{Aufgabenstellung}
+    Im praktischen Einsatz zeigte sich, dass ein Kreis für Bahnstrecken ungeeignet ist: Ein Zug
+    bewegt sich entlang der Gleise und damit auf einer langgestreckten Fläche, nicht kreisförmig
+    um einen Mittelpunkt. Ein Kreis, der den relevanten Streckenabschnitt abdeckt, schließt daher
+    zwangsläufig viele nicht relevante Bereiche ein. Die Geofences sollten deshalb als frei
+    gezeichnete Polygone festgelegt werden können.
+
+    \subsubsection{Lösung}
+    Im Web Portal erweiterte ich die Kartenkomponente so, dass der Benutzer drei bis sechs
+    Eckpunkte setzt, die er nachträglich verschieben kann. Ein Polygon, dessen Kanten sich
+    überschneiden, ist als Fläche nicht sinnvoll. Deshalb prüft die Komponente nach jeder
+    Änderung, ob sich zwei nicht benachbarte Kanten schneiden (siehe
+    Listing~\ref{lst:geofence-intersect}), und lässt das Speichern erst zu, wenn das Polygon
+    gültig ist.
+
+\begin{lstlisting}[language=JavaScript, caption={Prüfung, ob sich zwei Kanten des Polygons schneiden (gekürzt)}, label={lst:geofence-intersect}]
+function doSegmentsIntersect(p1, p2, p3, p4) {
+    function orientation(a, b, c) {
+        let val = (b[0] - a[0]) * (c[1] - a[1])
+                - (b[1] - a[1]) * (c[0] - a[0]);
+        if (Math.abs(val) < 1e-12) return 0;
+        return val > 0 ? 1 : 2;
+    }
+    let o1 = orientation(p1, p2, p3);
+    let o2 = orientation(p1, p2, p4);
+    let o3 = orientation(p3, p4, p1);
+    let o4 = orientation(p3, p4, p2);
+    if (o1 !== o2 && o3 !== o4) return true;
+    ...  // Sonderfälle: Punkte auf einer Linie
+    return false;
+}
+\end{lstlisting}
+
+    Im Zuge der Umstellung löste ich die Geofences außerdem von einzelnen Fahrzeugen. Ein
+    Geofence beschreibt nun einen Ort mit Name, Beschreibung, Eckpunkten und einem Mittelpunkt,
+    der aus dem Durchschnitt der Eckpunkte berechnet wird. Hierfür erstellte ich ein neues
+    Datenmodell mit Migration im Disturbances-Microservice und passte Service, Controller und die
+    Seiten im Web Portal an.
+
+    Auch die Auswertung in der mobilen Anwendung passte ich an die Polygone an. Statt des
+    Abstands zum Mittelpunkt prüft die App nun mit einem Point-in-Polygon-Test, ob die aktuelle
+    Position innerhalb eines Geofence liegt. Die 20 nächstgelegenen Geofences werden über den
+    jeweils nächsten Eckpunkt bestimmt, und der Puffer von fünf Metern bezieht sich nun auf den
+    Abstand zur nächstgelegenen Kante des Polygons. Abbildung~\ref{fig:geofencing-sequence} zeigt
+    den Ablauf bei einer Standortänderung.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/Geofencings Diagramms-Geofencings Sequenzdiagramm.mermaid-diagram.png}
+    \caption{Ablauf der Geofence-Prüfung bei einer Standortänderung}
+    \label{fig:geofencing-sequence}
+\end{figure}
+
+    % TODO: Screenshot Karte mit Polygon im Web Portal
