@@ -69,9 +69,19 @@ public class EquipmentStatusItem
     zugehörigen ViewModel um. Es folgt dem Aufbau des Papierformulars, sodass sich die
     Prüfer schnell zurechtfinden. Die Prüfpunkte werden über Radiobuttons bewertet. Den
     Triebfahrzeugführer wählt der Prüfer aus einer Liste der Benutzer seines Unternehmens aus.
-    Am Ende unterschreiben beide direkt auf dem Bildschirm über ein Unterschriftenfeld. Vor dem
-    Absenden wird das Modell mit dem Validator aus dem Microservice geprüft, und fehlerhafte
-    Felder werden direkt im Formular markiert.
+    Vor dem Absenden wird das Modell mit dem Validator aus dem Microservice geprüft, und
+    fehlerhafte Felder werden direkt im Formular markiert.
+
+    Am Ende unterschreiben Prüfer und Triebfahrzeugführer direkt auf dem Bildschirm. Dafür
+    entwickelte ich die wiederverwendbare Komponente \texttt{SignaturePad}. Sie basiert auf
+    einer \texttt{GraphicsView} von .NET MAUI und implementiert das Interface
+    \texttt{IDrawable}. Bei jeder Berührung wird ein neuer Strich begonnen, beim Ziehen werden
+    die Punkte gesammelt und die Fläche neu gezeichnet. Über eine Schaltfläche lässt sich die
+    Unterschrift löschen. Beim Speichern wird die gezeichnete Fläche als PNG-Bild erfasst und
+    als Base64-Zeichenkette über eine bindbare Eigenschaft an das ViewModel übergeben, das sie
+    mit dem Protokoll an den Microservice sendet. Titel und Name des Unterzeichnenden werden
+    ebenfalls über bindbare Eigenschaften gesetzt, sodass die Komponente auch in anderen
+    Formularen eingesetzt werden kann.
 
     Im persönlichen Bereich ergänzte ich eine Liste der eigenen Protokolle, die über das
     Filtermodell mit der ID des angemeldeten Benutzers abgerufen werden. Von dort aus kann ein

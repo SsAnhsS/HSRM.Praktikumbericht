@@ -46,8 +46,6 @@ Portal.
     Größe des Kreises an. Anlegen, Bearbeiten und Löschen sind nur Benutzern mit der Rolle
     \enquote{Tenant Owner} oder \enquote{Tenant Dispatcher} erlaubt.
 
-    % TODO: Screenshot Karte mit Kreis im Web Portal
-
 \subsection{Hintergrundüberwachung in der mobilen Anwendung (Tickets \#195 und \#223)}
 \label{sec:geofencing-app}
 
@@ -96,8 +94,6 @@ Portal.
     \label{fig:geofencing-classes}
 \end{sidewaysfigure}
 
-    % TODO: Screenshot Benachrichtigung in der App
-
     Damit war die erste Version der Funktion im Web Portal und in der mobilen Anwendung
     abgeschlossen. Für die Einführung bei den Kunden erstellte ich anschließend ein
     Anleitungsvideo, das das Anlegen von Geofences im Web Portal und die Benachrichtigung in der
@@ -118,7 +114,16 @@ Portal.
     überschneiden, ist als Fläche nicht sinnvoll. Deshalb prüft die Komponente nach jeder
     Änderung, ob sich zwei nicht benachbarte Kanten schneiden (siehe
     Listing~\ref{lst:geofence-intersect}), und lässt das Speichern erst zu, wenn das Polygon
-    gültig ist.
+    gültig ist. Abbildung~\ref{fig:geofence-new} zeigt das Anlegen einer neuen Geofence-Form:
+    Über ein Suchfeld wird der gewünschte Ort auf der Karte angesteuert, anschließend wird das
+    Polygon gezeichnet und mit Standort und Beschreibung gespeichert.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/Bildschirmfoto_Gefence-Form Neu_traincloud.net.jpeg}
+    \caption{Anlegen einer polygonförmigen Geofence-Form im Web Portal}
+    \label{fig:geofence-new}
+\end{figure}
 
 \begin{lstlisting}[language=JavaScript, caption={Prüfung, ob sich zwei Kanten des Polygons schneiden (gekürzt)}, label={lst:geofence-intersect}]
 function doSegmentsIntersect(p1, p2, p3, p4) {
@@ -158,4 +163,31 @@ function doSegmentsIntersect(p1, p2, p3, p4) {
     \label{fig:geofencing-sequence}
 \end{figure}
 
-    % TODO: Screenshot Karte mit Polygon im Web Portal
+    Als technische Schuld bleibt der Energieverbrauch der Hintergrundüberwachung. Da der
+    Standort etwa alle zwei Sekunden abgefragt und jeweils gegen die Geofences geprüft wird,
+    ist der Akkuverbrauch auf den Geräten erhöht. Eine Optimierung, etwa durch adaptive
+    Abfrageintervalle oder die nativen Geofencing-Schnittstellen der Betriebssysteme, wurde
+    für eine spätere Iteration zurückgestellt.
+
+    Im Web Portal werden die Geofences dadurch auf zwei Seiten verwaltet: Im
+    \enquote{Geofence-Formen Buch} werden die Orte mit ihren Polygonen angelegt und auf einer
+    Karte angezeigt (siehe Abbildung~\ref{fig:geofence-shapes}). Im \enquote{Geofences Buch}
+    werden diese Orte einzelnen Fahrzeugen zugeordnet und aktiviert (siehe
+    Abbildung~\ref{fig:geofences}).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_Geofence-Formen_traincloud.net.jpeg}
+        \caption{Übersicht der Geofence-Formen mit Karte im Web Portal}
+        \label{fig:geofence-shapes}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_Geofences_traincloud.net.jpeg}
+        \caption{Zuordnung der Geofences zu Fahrzeugen im Web Portal}
+        \label{fig:geofences}
+    \end{minipage}
+\end{figure}

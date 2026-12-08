@@ -66,8 +66,6 @@ public int DelayMinute
     Angaben sind schreibgeschützt. Soft Delete und rollenbasierte Löschberechtigung entsprechen
     der ATB-Umsetzung.
 
-    % TODO: Screenshots App-Formular und Übersicht im Web Portal
-
 \subsection{Auswertung und CSV-Export von Verspätungsmeldungen (Ticket \#196)}
 
     \subsubsection{Aufgabenstellung}
@@ -89,6 +87,12 @@ public int DelayMinute
     Die Schaltfläche zum Herunterladen wird wie die Löschschaltfläche der ATB-Störmeldungen nur
     für berechtigte Rollen angezeigt (siehe Listing~\ref{lst:atb-roles}). Die Datei wird über
     JavaScript-Interop im Browser heruntergeladen; die verwendeten Filter werden in den
-    Dateinamen übernommen.
+    Dateinamen übernommen. Abbildung~\ref{fig:delay-overview} zeigt die Übersichtsseite mit
+    Balkendiagramm und Schaltfläche für den CSV-Export.
 
-    % TODO: Screenshot Balkendiagramm und Download-Schaltfläche
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/Bildschirmfoto_Verspätungsmeldungen Übersicht_traincloud.net.jpeg}
+    \caption{Übersicht der Verspätungsmeldungen mit Balkendiagramm und CSV-Export im Web Portal}
+    \label{fig:delay-overview}
+\end{figure}

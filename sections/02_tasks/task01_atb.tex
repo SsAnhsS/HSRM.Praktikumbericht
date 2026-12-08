@@ -37,7 +37,15 @@
     Disturbances-Microservice abgerufen, wobei die Tenant-ID des angemeldeten Benutzers an das
     vorhandene Filtermodell übergeben wird, sodass nur Meldungen des eigenen Unternehmens
     erscheinen. Die Tabelle zeigt unter anderem Fahrzeugnummer, Datum, Standort, Ursache und
-    ATB-Störcode, ist nach dem Datum der letzten Änderung sortiert und seitenweise aufgeteilt.
+    ATB-Störcode, ist nach dem Datum der letzten Änderung sortiert und seitenweise aufgeteilt
+    (siehe Abbildung~\ref{fig:atb-overview}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/Bildschirmfoto_ATB Störmeldung Übersicht_traincloud.net.jpeg}
+    \caption{Übersicht der ATB-Störmeldungen im Web Portal}
+    \label{fig:atb-overview}
+\end{figure}
 
     Gefiltert werden kann nach \ac{VKM}-Nummer, Unternehmensteil, Fahrzeugnummer, Erstmelder und
     Zeitraum. Die \ac{VKM}-Nummer ist dabei eine fortlaufende Nummer, die jede Meldung innerhalb
@@ -67,7 +75,6 @@ protected async Task ApplyFilter()
     await GetPageAsync(1);
 }
 \end{lstlisting}
-    % TODO: Screenshot ATB-Übersicht im Web Portal
 
 \subsection{Bearbeitung und Löschung von ATB-Störmeldungen im Web Portal (Ticket \#185)}
 \label{sec:atb-edit}
@@ -85,7 +92,7 @@ protected async Task ApplyFilter()
     Sicherheitsmanagers.
 
     Für die Einschränkung des Löschens werden die Rollen des angemeldeten Benutzers aus den Claims
-    seines \ac{JWT} ausgelesen; den dafür verwendeten \texttt{JwtService} hatte mein Betreuer
+    seines JSON Web Tokens (JWT) ausgelesen; den dafür verwendeten \texttt{JwtService} hatte mein Betreuer
     bereits implementiert. Die Löschschaltfläche wird nur bei der Rolle \enquote{Administrator}
     oder \enquote{Tenant Owner} angezeigt (siehe Listing~\ref{lst:atb-roles}).
 
@@ -111,5 +118,22 @@ protected async Task ApplyFilter()
     Vor dem Löschen muss der Benutzer einen Warnhinweis bestätigen. Anschließend wird die Meldung
     über die REST-API per Soft Delete gelöscht, also nur als gelöscht markiert. Über einen
     Schalter in der Übersicht lassen sich gelöschte Meldungen bei Bedarf wieder einblenden.
+    Abbildung~\ref{fig:atb-edit} zeigt die Bearbeitungsseite, Abbildung~\ref{fig:atb-delete}
+    den Warnhinweis vor dem Löschen.
 
-    % TODO: Screenshots ATB-Bearbeitung und -Löschung im Web Portal
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_ATB Störmeldung bearbeiten_traincloud.net.jpeg}
+        \caption{Bearbeitung einer ATB-Störmeldung im Web Portal}
+        \label{fig:atb-edit}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_ATB Störmeldung löschen_traincloud.net.jpeg}
+        \caption{Löschen einer ATB-Störmeldung im Web Portal}
+        \label{fig:atb-delete}
+    \end{minipage}
+\end{figure}
