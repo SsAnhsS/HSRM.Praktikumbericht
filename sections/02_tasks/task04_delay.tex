@@ -20,8 +20,8 @@
     Einflüsse.
 
     Im \texttt{PatchDelayModel} ersetzte ich die allgemeine Benutzer-ID durch getrennte Felder für
-    den Erstmelder und den zuletzt bearbeitenden Benutzer und ergänzte einen Kommentar des
-    Sicherheitsmanagers. Die ursprünglich vorgesehene Speicherung von Fotos entfernte ich aus
+    den*die Erstmelder*in und den*die zuletzt bearbeitende*n Benutzer*in und ergänzte einen Kommentar des*der
+    Sicherheitsmanager*in. Die ursprünglich vorgesehene Speicherung von Fotos entfernte ich aus
     Modellen, Datenbank und Service. Später erweiterte ich die Basisklasse um das Ende der
     Verspätung, sodass die Verspätungsminuten nicht mehr manuell eingegeben, sondern berechnet
     werden (siehe Listing~\ref{lst:delay-minute}).
@@ -60,9 +60,9 @@ public int DelayMinute
     Die Umsetzung folgte demselben Vorgehen wie bei den ATB-Störmeldungen. Die Formulare in der
     App band ich an die in Abschnitt~\ref{sec:delay-models} beschriebenen Modelle an. Für die
     Übersicht im Web Portal übernahm ich Filter und Local-Storage-Speicherung aus der
-    ATB-Übersicht. Die Tabelle zeigt unter anderem \ac{VKM}-Nummer, \ac{UIC}-Nummer, Erstmelder,
+    ATB-Übersicht. Die Tabelle zeigt unter anderem \ac{VKM}-Nummer, \ac{UIC}-Nummer, Erstmelder*in,
     Datum, Verspätung in Minuten, Ort und Ursache. Auf der Bearbeitungsseite sind nur das Ende der
-    Verspätung, die Ursache und der Kommentar des Sicherheitsmanagers änderbar; alle übrigen
+    Verspätung, die Ursache und der Kommentar des*der Sicherheitsmanager*in änderbar; alle übrigen
     Angaben sind schreibgeschützt. Soft Delete und rollenbasierte Löschberechtigung entsprechen
     der ATB-Umsetzung.
 
@@ -70,7 +70,7 @@ public int DelayMinute
 
     \subsubsection{Aufgabenstellung}
     Auf der Übersichtsseite sollte ein Balkendiagramm die Anzahl der Meldungen je
-    Verspätungsursache darstellen. Zudem sollten Benutzer mit der Rolle \enquote{Administrator}
+    Verspätungsursache darstellen. Zudem sollten Benutzer*innen mit der Rolle \enquote{Administrator}
     oder \enquote{Tenant Owner} die Meldungen als CSV-Datei exportieren können. Beide Funktionen
     sollten die aktuellen Filtereinstellungen berücksichtigen.
 
@@ -90,7 +90,7 @@ public int DelayMinute
     Dateinamen übernommen. Abbildung~\ref{fig:delay-overview} zeigt die Übersichtsseite mit
     Balkendiagramm und Schaltfläche für den CSV-Export.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.6\textwidth]{images/Bildschirmfoto_Verspätungsmeldungen Übersicht_traincloud.net.jpeg}
     \caption{Übersicht der Verspätungsmeldungen mit Balkendiagramm und CSV-Export im Web Portal}

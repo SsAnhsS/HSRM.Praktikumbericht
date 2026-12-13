@@ -5,7 +5,7 @@
     Analog zu den ATB-Störmeldungen (siehe Abschnitt~\ref{sec:atb-app}) sollten in der mobilen
     Anwendung neue Formulare für die Meldung von Störungen am \ac{ETCS} implementiert werden.
     Auch diese Formulare sollten nur für freigeschaltete Unternehmen verfügbar sein, und
-    Benutzer sollten ihre eigenen Meldungen in einer Liste einsehen können.
+    Benutzer*innen sollten ihre eigenen Meldungen in einer Liste einsehen können.
 
     \subsubsection{Lösung}
     Die Umsetzung erfolgte nach demselben Vorgehen wie bei den ATB-Störmeldungen.
@@ -28,7 +28,7 @@
     der REST-API sowie die Speicherung der Filter im Local Storage aus der ATB-Übersicht übernehmen.
     Angepasst wurde vor allem die Tabelle, die für ETCS-Störmeldungen die Fahrzeugnummer,
     die Kurzbezeichnung, das Datum, die Angabe, ob sich die Störung auf der Betuweroute ereignete,
-    den Standort, die Ursache sowie die Ergänzungen des Triebfahrzeugführers anzeigt.
+    den Standort, die Ursache sowie die Ergänzungen des*der Triebfahrzeugführer*in anzeigt.
 
     % TODO: Screenshot ETCS-Übersicht im Web Portal
 
@@ -41,7 +41,7 @@
     \subsubsection{Lösung}
     Auf der Bearbeitungsseite können nur die Angaben zur ETCS-Störung selbst bearbeitet werden.
     Die allgemeinen Informationen der Meldung werden zwar angezeigt, sind jedoch nicht änderbar.
-    Dazu gehören die Fahrzeugnummer, das Datum, der Triebfahrzeugführer als Erstmelder,
+    Dazu gehören die Fahrzeugnummer, das Datum, der*die Triebfahrzeugführer*in als Erstmelder*in,
     die Zugnummer, gegebenenfalls der Name eines mitfahrenden Auszubildenden sowie die Angabe,
     ob sich die Störung auf der Betuweroute ereignete. Das Löschen per Soft Delete sowie die
     rollenbasierte Einschränkung wurden wie bei den ATB-Störmeldungen umgesetzt.

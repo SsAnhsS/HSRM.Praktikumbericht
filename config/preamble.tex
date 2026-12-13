@@ -32,6 +32,7 @@
 
 \usepackage{graphicx}
 \usepackage{rotating} % sidewaysfigure für breite Diagramme im Querformat
+\usepackage{float}    % [H]: Abbildung genau an dieser Stelle im Text
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{enumitem}
@@ -118,6 +119,10 @@
   beforeskip=2.2ex plus 0.5ex minus 0.2ex,
   afterskip=0.8ex plus 0.2ex
 ]{subsection}
+\RedeclareSectionCommand[
+  beforeskip=1.8ex plus 0.4ex minus 0.2ex,
+  afterskip=1sp % Text beginnt direkt in der nächsten Zeile, ohne Leerzeile
+]{subsubsection}
 
 \DeclareTOCStyleEntry[
   beforeskip=1.65ex plus 0.3ex

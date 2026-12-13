@@ -1,7 +1,7 @@
 \section{Geofencing-Benachrichtigungen}
-Beim Geofencing wird um ein geografisches Gebiet eine virtuelle Grenze gelegt. Verlässt ein Gerät
-dieses Gebiet, wird eine vordefinierte Aktion ausgelöst. Bei TrainCloud soll damit vor allem der
-Triebfahrzeugführer rechtzeitig erinnert werden, z.\,B. an Stellen, an denen der Stromabnehmer
+Beim Geofencing wird um ein geografisches Gebiet eine virtuelle Grenze gelegt. Verlässt ein mobiles Endgerät
+dieses Gebiet, wird eine vordefinierte Aktion ausgelöst. Bei TrainCloud soll damit vor allem der*die
+Triebfahrzeugführer*in rechtzeitig an bestimmte Aufgaben erinnert werden, z.\,B. an Stellen, an denen der Stromabnehmer
 gesenkt werden muss. So soll das Risiko menschlicher Fehler bei sicherheitsrelevanten Abläufen
 sinken. Die Geofences werden im Web Portal verwaltet, die Benachrichtigungen erfolgen in der
 mobilen Anwendung, auch wenn diese nicht im Vordergrund geöffnet ist. Diese Funktion setzte ich
@@ -19,7 +19,7 @@ Portal.
     Web Portal und mobile Anwendung, den Ablauf der Hintergrundüberwachung sowie
     nicht-funktionale Anforderungen wie die Unterstützung von Android und iOS, die
     Synchronisierung der Daten und eine einheitliche Benutzeroberfläche beschrieb. Darin hielt
-    ich auch fest, dass Standortdaten ausschließlich für diese Funktion verwendet und weder
+    ich auch fest, dass Standortdaten ausschließlich für diese Funktion verwendet werden. Die Daten dürfen weder
     gespeichert noch weitergegeben werden. Zur Veranschaulichung erstellte ich ein
     Klassendiagramm mit draw.io sowie ein Sequenzdiagramm mit Mermaid (siehe
     Abbildungen~\ref{fig:geofencing-classes} und~\ref{fig:geofencing-sequence}).
@@ -43,21 +43,21 @@ Portal.
     OpenStreetMap und der JavaScript-Bibliothek Leaflet, die über JavaScript-Interop
     angesteuert wird. Ein Geofence wurde als Markierung mit einem Kreis dargestellt, dessen
     Durchmesser im Formular festgelegt wird; der Kartenausschnitt passt sich automatisch an die
-    Größe des Kreises an. Anlegen, Bearbeiten und Löschen sind nur Benutzern mit der Rolle
+    Größe des Kreises an. Anlegen, Bearbeiten und Löschen sind nur Benutzer*innen mit der Rolle
     \enquote{Tenant Owner} oder \enquote{Tenant Dispatcher} erlaubt.
 
 \subsection{Hintergrundüberwachung in der mobilen Anwendung (Tickets \#195 und \#223)}
 \label{sec:geofencing-app}
 
     \subsubsection{Aufgabenstellung}
-    Die mobile Anwendung sollte den Standort im Hintergrund überwachen und den
-    Triebfahrzeugführer mit einer Benachrichtigung warnen, sobald er einen Geofence verlässt.
-    Die Überwachung sollte nur aktiv sein, wenn sich der Benutzer tatsächlich auf dem Fahrzeug
-    befindet, sein Fahrzeugbuch also den Status \enquote{Vorbereitung} hat.
+    Die mobile Anwendung sollte den Standort im Hintergrund überwachen und den*die
+    Triebfahrzeugführer*in mit einer Benachrichtigung warnen, sobald er*sie einen Geofence verlässt.
+    Die Überwachung sollte nur aktiv sein, wenn sich der*die Benutzer*in tatsächlich auf dem Fahrzeug
+    befindet, sein*ihr Fahrzeugbuch also den Status \enquote{Vorbereitung} hat.
 
     \subsubsection{Lösung}
     Die gemeinsame Logik setzte ich plattformunabhängig in C\# um. Beim Start prüft der
-    \texttt{GeofencingsManager}, ob das Fahrzeugbuch des Benutzers im Status
+    \texttt{GeofencingsManager}, ob das Fahrzeugbuch des*der Benutzer*in im Status
     \enquote{Vorbereitung} ist, und lädt in diesem Fall die im Web Portal angelegten Geofences
     für das Fahrzeug über die REST-API. Damit die Berechnung bei vielen Geofences effizient bleibt, werden bei
     jeder Standortänderung nur die 20 nächstgelegenen berücksichtigt.
@@ -76,8 +76,8 @@ Portal.
     nur beim Übergang von innerhalb nach außerhalb ausgelöst, und zwar einmalig als
     lokale Benachrichtigung~\cite{maui-local-notifications,android-notifications} und
     zusätzlich als Hinweisfenster in der App. Den Warnton, der dabei
-    abgespielt wird, setzte ein Kollege um. Beim Testen zeigte sich,
-    dass GPS-Ungenauigkeiten direkt an der Grenze zu mehrfachen Warnungen führten. Deshalb wird
+    abgespielt wird, wurde aus Zeitgründen von einem Kollegen implementiert. Beim Testen zeigte sich,
+    dass GPS-Ungenauigkeiten direkt an der Grenze zu mehrfachen Warnungen führten. Deshalb wurde
     der Radius für einen Geofence, in dem sich das Gerät bereits befindet, um einen Puffer von
     fünf Metern vergrößert. Erst wenn das Gerät diesen Puffer verlässt, gilt es als außerhalb.
 
@@ -109,8 +109,8 @@ Portal.
     gezeichnete Polygone festgelegt werden können.
 
     \subsubsection{Lösung}
-    Im Web Portal erweiterte ich die Kartenkomponente so, dass der Benutzer drei bis sechs
-    Eckpunkte setzt, die er nachträglich verschieben kann. Ein Polygon, dessen Kanten sich
+    Im Web Portal erweiterte ich die Kartenkomponente so, dass der*die Benutzer*in drei bis sechs
+    Eckpunkte setzt, die er*sie nachträglich verschieben kann. Ein Polygon, dessen Kanten sich
     überschneiden, ist als Fläche nicht sinnvoll. Deshalb prüft die Komponente nach jeder
     Änderung, ob sich zwei nicht benachbarte Kanten schneiden (siehe
     Listing~\ref{lst:geofence-intersect}), und lässt das Speichern erst zu, wenn das Polygon
@@ -118,7 +118,7 @@ Portal.
     Über ein Suchfeld wird der gewünschte Ort auf der Karte angesteuert, anschließend wird das
     Polygon gezeichnet und mit Standort und Beschreibung gespeichert.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.6\textwidth]{images/Bildschirmfoto_Gefence-Form Neu_traincloud.net.jpeg}
     \caption{Anlegen einer polygonförmigen Geofence-Form im Web Portal}
@@ -156,7 +156,7 @@ function doSegmentsIntersect(p1, p2, p3, p4) {
     Abstand zur nächstgelegenen Kante des Polygons. Abbildung~\ref{fig:geofencing-sequence} zeigt
     den Ablauf bei einer Standortänderung.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{images/Geofencings Diagramms-Geofencings Sequenzdiagramm.mermaid-diagram.png}
     \caption{Ablauf der Geofence-Prüfung bei einer Standortänderung}
@@ -175,7 +175,7 @@ function doSegmentsIntersect(p1, p2, p3, p4) {
     werden diese Orte einzelnen Fahrzeugen zugeordnet und aktiviert (siehe
     Abbildung~\ref{fig:geofences}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \begin{minipage}[b]{0.48\textwidth}
         \centering
