@@ -65,29 +65,49 @@ public class EquipmentStatusItem
     Operational Evaluator} zur Verfügung stehen.
 
     \subsubsection{Lösung}
-    Das Formular setzte ich in .NET MAUI nach dem MVVM-Muster mit einer XAML-Seite und einem
-    zugehörigen ViewModel um. Es folgt dem Aufbau des Papierformulars, sodass sich die
-    Prüfer*innen schnell zurechtfinden. Die Prüfpunkte werden über Radiobuttons bewertet. Den*Die
-    Triebfahrzeugführer*in wählt der*die Prüfer*in aus einer Liste der Benutzer*innen seines*ihres Unternehmens aus.
-    Vor dem Absenden wird das Modell mit dem Validator aus dem Microservice geprüft, und
-    fehlerhafte Felder werden direkt im Formular markiert.
+    Das Formular setzte ich in .NET MAUI nach dem MVVM-Muster um. Es folgt dem Aufbau des
+    Papierformulars; da das Protokoll sehr umfangreich ist, stehen auf der Seite nur die
+    allgemeinen Angaben, während die übrigen Abschnitte als Schaltflächen erscheinen und sich
+    jeweils in einem Bottom Sheet öffnen (siehe Abbildung~\ref{fig:adm-app}). Die Prüfpunkte
+    werden über Radiobuttons bewertet, den*die Triebfahrzeugführer*in wählt der*die Prüfer*in
+    aus einer Liste der Benutzer*innen des Unternehmens. Vor dem Absenden prüft der Validator aus
+    dem Microservice das Modell und markiert fehlerhafte Felder.
 
-    Am Ende unterschreiben Prüfer*in und Triebfahrzeugführer*in direkt auf dem Bildschirm. Dafür
-    entwickelte ich die wiederverwendbare Komponente \texttt{SignaturePad}. Sie basiert auf
-    einer \texttt{GraphicsView} von .NET MAUI und implementiert das Interface
-    \texttt{IDrawable}. Bei jeder Berührung wird ein neuer Strich begonnen, beim Ziehen werden
-    die Punkte gesammelt und die Fläche neu gezeichnet. Über eine Schaltfläche lässt sich die
-    Unterschrift löschen. Beim Speichern wird die gezeichnete Fläche als PNG-Bild erfasst und
-    als Base64-Zeichenkette über eine bindbare Eigenschaft an das ViewModel übergeben, das sie
-    mit dem Protokoll an den Microservice sendet. Titel und Name des*der Unterzeichnenden werden
-    ebenfalls über bindbare Eigenschaften gesetzt, sodass die Komponente auch in anderen
-    Formularen eingesetzt werden kann.
+    Für die Unterschriften entwickelte ich die wiederverwendbare Komponente
+    \texttt{SignaturePad} auf Basis einer \texttt{GraphicsView}, die bei jeder Berührung die
+    Striche aufzeichnet. Beim Speichern wird die Unterschrift als PNG-Bild erfasst und als
+    Base64-Zeichenkette an das ViewModel übergeben; Titel und Name werden über bindbare
+    Eigenschaften gesetzt. Damit genügend Platz bleibt, dreht sich der Bildschirm beim Öffnen des
+    Unterschriftenfelds automatisch ins Querformat und nach dem Speichern oder Schließen wieder
+    zurück. Die Drehung kapselte ich im Interface \texttt{IScreenOrientationService} mit je einer
+    Implementierung für Android und iOS. Im persönlichen Bereich ergänzte ich außerdem eine Liste
+    der eigenen Protokolle, aus der ein Protokoll als PDF angesehen oder bearbeitet werden kann.
 
-    Im persönlichen Bereich ergänzte ich eine Liste der eigenen Protokolle, die über das
-    Filtermodell mit der ID des*der angemeldeten Benutzer*in abgerufen werden. Von dort aus kann ein
-    Protokoll als PDF angesehen oder über eine Bearbeitungsseite geändert werden.
-
-    % TODO: Screenshots Formular und Unterschriftenfeld in der App
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.22\textwidth}
+        \centering
+        \includegraphics[height=6cm]{images/Bildschirmfoto_Überwachungsprotokoll Field Buttons_traincloud.app.png}
+        \caption{Abschnitte}
+        \label{fig:adm-app-buttons}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.22\textwidth}
+        \centering
+        \includegraphics[height=6cm]{images/Bildschirmfoto_Überwachungsprotokoll Slide Screen_traincloud.app.png.png}
+        \caption{Bottom Sheet}
+        \label{fig:adm-app-sheet}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_Überwachungsprotokoll Signature Pfad_traincloud.app.png.png}
+        \caption{Unterschriftenfeld im Querformat}
+        \label{fig:adm-app-signature}
+    \end{subfigure}
+    \caption{Formular für Überwachungsprotokolle in der mobilen Anwendung}
+    \label{fig:adm-app}
+\end{figure}
 
 \subsection{Übersicht, Bearbeitung und Löschung im Web Portal (Ticket \#227)}
 
@@ -110,4 +130,23 @@ public class EquipmentStatusItem
     sind schreibgeschützt, die Unterschriften werden als Bild angezeigt. Zusätzlich können die
     Sicherheitsmanager*innen das Protokoll zur Kenntnis nehmen und eine Notiz hinzufügen.
 
-    % TODO: Screenshots Übersicht und Bearbeitungsseite im Web Portal
+    Abbildung~\ref{fig:adm-overview} zeigt die Übersichtsseite, Abbildung~\ref{fig:adm-edit} die
+    Bearbeitungsseite. Da die Bearbeitungsseite sehr lang ist, ist aus Platzgründen nur ihr oberer
+    Teil mit den ersten Abschnitten des Protokolls abgebildet.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[b]{0.58\textwidth}
+        \centering
+        \includegraphics[height=7cm]{images/Bildschirmfoto_Überwachungsprotokolle für Triebfahrzeugführer Übersicht_traincloud.net.jpeg}
+        \caption{Übersicht der Überwachungsprotokolle im Web Portal}
+        \label{fig:adm-overview}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[height=7cm]{images/Bildschirmfoto_Überwachungsprotokolle für Triebfahrzeugführer bearbeiten (short)_traincloud.net.jpeg}
+        \caption[Bearbeitung eines Überwachungsprotokolls im Web Portal (Ausschnitt)]{Bearbeitung eines Protokolls (Ausschnitt)}
+        \label{fig:adm-edit}
+    \end{minipage}
+\end{figure}

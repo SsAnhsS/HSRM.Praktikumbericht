@@ -13,12 +13,10 @@ des Praktikums übernahm ich ihre Weiterentwicklung und Fehlerbehebung.
     Außerdem waren mehrere Fehler im Service der Strandungsmeldungen zu beheben.
 
     \subsubsection{Lösung}
-    Im Incidents-Microservice ergänzte ich den Endpunkt \texttt{GetDocuments}. Er ermittelt den
-    neuesten Export der Meldung, lädt die zugehörige PDF-Datei aus dem Cloud Storage und gibt sie
-    zurück. Der Dateiname enthält die \ac{VKM}-Nummer und die formatierte \ac{UIC}-Nummer, sodass
-    das Dokument eindeutig zugeordnet werden kann. In der mobilen Anwendung erstellte ich im
-    persönlichen Bereich eine Liste der eigenen Strandungsmeldungen sowie eine Seite, auf der das
-    PDF-Dokument über diesen Endpunkt abgerufen und angezeigt wird.
+    Dafür ergänzte ich im Incidents-Microservice den Endpunkt \texttt{GetDocuments}, der wie bei
+    den Störmeldungen (siehe Abschnitt~\ref{sec:atb-app}) den neuesten Export aus dem Cloud
+    Storage lädt; der Dateiname enthält \ac{VKM}- und \ac{UIC}-Nummer. In der mobilen Anwendung
+    erstellte ich die Liste der eigenen Strandungsmeldungen und die Seite für das PDF-Dokument.
 
     Bei den Fehlerbehebungen stellte ich fest, dass ein Export zwar erzeugt, aber nicht in der
     Datenbank protokolliert wurde, da der neue Datensatz nicht gespeichert wurde. In der Filterung

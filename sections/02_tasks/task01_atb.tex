@@ -1,13 +1,20 @@
-\section{ATB-Störmeldungen}
+\section{Störmeldungen}
+Störmeldungen werden in TrainCloud im Disturbances-Microservice verwaltet. Ich arbeitete an drei
+Meldungsarten: Störungen an der \ac{ATB}, Störungen am \ac{ETCS} sowie Schadmeldungen nach dem
+\ac{AVV}. Da die Abläufe in der mobilen Anwendung und im Web Portal bei allen drei Arten ähnlich
+sind, setzte ich zuerst die ATB-Störmeldungen um und übertrug die Lösung anschließend auf die
+übrigen Meldungsarten. Die folgenden Abschnitte beschreiben daher jeweils die ATB-Umsetzung
+ausführlich und danach nur die Besonderheiten von ETCS und AVV.
 
-\subsection{Formulare für ATB-Störmeldungen in der mobilen Anwendung (Ticket \#155)}
+\subsection{Formulare und persönliche Listen in der mobilen Anwendung (Tickets \#155, \#156 und \#159)}
 \label{sec:atb-app}
 
     \subsubsection{Aufgabenstellung}
-    In der mobilen Anwendung sollten Formulare für die Meldung von Störungen an der \ac{ATB}
-    implementiert werden, die nur für freigeschaltete Unternehmen verfügbar sind. Zusätzlich
-    sollten Benutzer*innen ihre eigenen Meldungen in einer Liste einsehen können. Die Datenmodelle
-    waren im Disturbances-Microservice bereits vorhanden.
+    In der mobilen Anwendung sollten Formulare für die Meldung von Störungen an der \ac{ATB} und
+    am \ac{ETCS} implementiert werden, die nur für freigeschaltete Unternehmen verfügbar sind.
+    Zusätzlich sollten Benutzer*innen ihre eigenen ATB-, ETCS- und AVV-Störmeldungen in einer
+    Liste einsehen und als PDF-Dokument öffnen können. Die Datenmodelle im
+    Disturbances-Microservice sowie das AVV-Formular waren bereits vorhanden.
 
     \subsubsection{Lösung}
     Nach der Einarbeitung in die vorhandenen Datenmodelle setzte ich die Formulare mit .NET MAUI
@@ -18,19 +25,69 @@
     und übergab lediglich die ID des*der angemeldeten Benutzer*in, sodass keine eigene Filterlogik in der
     App notwendig war.
 
+    In der Liste \enquote{Meine ATB Störmeldungen} kann eine Meldung ausgewählt und anschließend
+    entweder bearbeitet oder als PDF-Dokument angesehen werden (siehe
+    Abbildung~\ref{fig:atb-app}). Das PDF-Dokument wird nicht in der
+    App erzeugt, sondern automatisch nach dem erfolgreichen Absenden des Formulars: Die App ruft
+    dazu den Export-Endpunkt des Disturbances-Microservice auf, der das Dokument erstellt und mit
+    einer eigenen ID im Google Cloud Storage ablegt. Beim Öffnen einer Meldung lädt die App über
+    die REST-API das zuletzt erstellte Dokument aus dem Cloud Storage und zeigt es an. Ist für
+    eine Meldung noch kein Dokument vorhanden, wird es dabei nachträglich erzeugt.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.235\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_Neue ATB Störmeldung_traincloud.app.png}
+        \caption{Neue Meldung}
+        \label{fig:atb-app-new}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.235\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_Meine ATB Störmeldungen Liste_traincloud.app.png}
+        \caption{Eigene Meldungen}
+        \label{fig:atb-app-list}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.235\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_Meine ATB Störmeldung PDF_traincloud.app.png}
+        \caption{PDF-Dokument}
+        \label{fig:atb-app-pdf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.235\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/Bildschirmfoto_Meine ATB Störmeldung bearbeiten_traincloud.app.png}
+        \caption{Bearbeitung}
+        \label{fig:atb-app-edit}
+    \end{subfigure}
+    \caption{ATB-Störmeldungen in der mobilen Anwendung}
+    \label{fig:atb-app}
+\end{figure}
+
+    Die ETCS-Formulare setzte ich nach demselben Vorgehen um und passte lediglich die
+    Eingabefelder und Validierungen an die Anforderungen der ETCS-Störmeldungen an. Für
+    AVV-Störmeldungen ergänzte ich im persönlichen Bereich die Liste sowie eine Detailseite, auf
+    der das PDF-Dokument der Meldung angezeigt wird.
+
+    Beim Testen fiel auf, dass in den persönlichen Listen nicht alle eigenen Meldungen erschienen,
+    da nach der falschen Benutzer-ID gefiltert wurde. Ich ergänzte den \texttt{JwtService} um eine
+    Methode, die die ID des*der Erstmelder*in aus den Claims des JWT ausliest, und verwendete diese
+    als Filterkriterium für die Listen der ATB-, ETCS-, AVV- und Zwangsbremsungsmeldungen.
+
     Abschließend ergänzte ich die Lokalisierungsdateien für Deutsch, Englisch und Niederländisch.
     Bei der fachspezifischen Eisenbahnterminologie nutzte ich KI-Werkzeuge als Unterstützung; die
     Übersetzungen wurden von meinem Betreuer fachlich geprüft.
 
-    % TODO: Screenshot ATB-Formular und Liste in der App
-
-\subsection{Übersicht von ATB-Störmeldungen im Web Portal (Ticket \#180)}
+\subsection{Übersicht im Web Portal (Tickets \#180 und \#181)}
 \label{sec:atb-web}
 
     \subsubsection{Aufgabenstellung}
-    Im Web Portal sollte eine Übersichtsseite alle ATB-Störmeldungen des eigenen Unternehmens
-    anzeigen. Die Meldungen sollten filterbar sein, und die Filtereinstellungen sollten in der
-    nächsten Sitzung wiederhergestellt werden.
+    Im Web Portal sollten Übersichtsseiten alle ATB- bzw. ETCS-Störmeldungen des eigenen
+    Unternehmens anzeigen. Die Meldungen sollten filterbar sein, und die Filtereinstellungen
+    sollten in der nächsten Sitzung wiederhergestellt werden.
 
     \subsubsection{Lösung}
     Die Übersichtsseite erstellte ich mit Blazor. Die Meldungen werden über die REST-API des
@@ -42,7 +99,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{images/Bildschirmfoto_ATB Störmeldung Übersicht_traincloud.net.jpeg}
+    \includegraphics[width=0.5\textwidth]{images/Bildschirmfoto_ATB Störmeldung Übersicht_traincloud.net.jpeg}
     \caption{Übersicht der ATB-Störmeldungen im Web Portal}
     \label{fig:atb-overview}
 \end{figure}
@@ -52,37 +109,23 @@
     eines Unternehmens eindeutig kennzeichnet. Die Filterung erfolgt serverseitig über das
     Filtermodell. Die Filterkriterien werden mit \texttt{ILocalStorageService} aus dem Paket
     \texttt{Blazored.LocalStorage} im Local Storage des Browsers gespeichert und beim nächsten
-    Besuch wiederhergestellt (siehe Listing~\ref{lst:atb-filter}, vollständig in
+    Besuch wiederhergestellt (siehe Listing~\ref{lst:app-atb-filter} in
     Anhang~\ref{app:atb-filter}).
 
-\begin{lstlisting}[language={[Sharp]C}, caption={Speichern und Laden der Filter im Local Storage (gekürzt)}, label={lst:atb-filter}]
-protected override async Task OnParametersSetAsync()
-{
-    var savedJson = await LocalStorage
-        .GetItemAsStringAsync("filter.disturbancesatb");
-    if (!string.IsNullOrWhiteSpace(savedJson))
-    {
-        var saved = JsonSerializer.Deserialize<AtbFilterModel>(savedJson);
-        if (saved is not null) Filter = saved;
-    }
-    await GetPageAsync(1);
-}
+    Für die ETCS-Übersicht konnte ich Filterfelder, Anbindung an das Filtermodell und Speicherung
+    der Filter vollständig übernehmen. Angepasst wurde vor allem die Tabelle: Statt des
+    ATB-Störcodes zeigt sie unter anderem die Kurzbezeichnung, die Angabe, ob sich die Störung auf
+    der Betuweroute ereignete, sowie die Ergänzungen des*der Triebfahrzeugführer*in.
 
-protected async Task ApplyFilter()
-{
-    await LocalStorage.SetItemAsStringAsync(
-        "filter.disturbancesatb", JsonSerializer.Serialize(Filter));
-    await GetPageAsync(1);
-}
-\end{lstlisting}
-
-\subsection{Bearbeitung und Löschung von ATB-Störmeldungen im Web Portal (Ticket \#185)}
+\subsection{Bearbeitung und Löschung im Web Portal (Tickets \#185, \#183 und \#179)}
 \label{sec:atb-edit}
     \subsubsection{Aufgabenstellung}
     ATB-Störmeldungen sollten von Benutzer*innen mit den Rollen \enquote{Tenant Owner},
     \enquote{Tenant User} oder \enquote{Tenant Driver Trainer} bearbeitet werden können. Das
     Löschen sollte nur Administrator*innen von TrainCloud und Benutzer*innen mit der Rolle
-    \enquote{Tenant Owner} möglich sein.
+    \enquote{Tenant Owner} möglich sein. Für ETCS-Störmeldungen galten dieselben Berechtigungen,
+    AVV-Störmeldungen sollten von Benutzer*innen mit den Rollen \enquote{Tenant Owner} oder
+    \enquote{Tenant Wagenmeister} bearbeitet werden können.
 
     \subsubsection{Lösung}
     Die Bearbeitungsseite ist über eine Schaltfläche in jeder Tabellenzeile erreichbar und zeigt
@@ -102,17 +145,7 @@ protected async Task ApplyFilter()
 {
     <DataGridButtonDelete Link="@deleteLink" />
 }
-...
-@code
-{
-    List<string>? Roles { get; set; } = new();
-    ...
-    protected override async Task OnInitializedAsync()
-    {
-        Roles = await JwtService.GetClaimRolesAsync();
-        ...
-    }
-}
+// Roles = await JwtService.GetClaimRolesAsync(); in OnInitializedAsync()
 \end{lstlisting}
 
     Vor dem Löschen muss der*die Benutzer*in einen Warnhinweis bestätigen. Anschließend wird die Meldung
@@ -125,7 +158,7 @@ protected async Task ApplyFilter()
     \centering
     \begin{minipage}[b]{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{images/Bildschirmfoto_ATB Störmeldung bearbeiten_traincloud.net.jpeg}
+        \includegraphics[width=0.7\linewidth]{images/Bildschirmfoto_ATB Störmeldung bearbeiten_traincloud.net.jpeg}
         \caption{Bearbeitung einer ATB-Störmeldung im Web Portal}
         \label{fig:atb-edit}
     \end{minipage}
@@ -137,3 +170,27 @@ protected async Task ApplyFilter()
         \label{fig:atb-delete}
     \end{minipage}
 \end{figure}
+
+    Die Bearbeitungsseiten für ETCS- und AVV-Störmeldungen setzte ich nach demselben Prinzip um.
+    Allgemeine Angaben wie Fahrzeug- bzw. \ac{UIC}-Nummer, Datum, Zugnummer und Ort werden jeweils
+    angezeigt, sind aber schreibgeschützt. Bei ETCS-Störmeldungen gehören dazu auch der*die
+    Triebfahrzeugführer*in als Erstmelder*in, gegebenenfalls der Name eines*einer mitfahrenden
+    Auszubildenden sowie die Angabe zur Betuweroute; Löschen und rollenbasierte Einschränkung
+    entsprechen der ATB-Umsetzung. Bei AVV-Störmeldungen ist zusätzlich der Halter
+    schreibgeschützt. Bearbeitet werden können vor allem die bis zu drei Schadenscodes mit ihren
+    Beschreibungen, ergänzende Hinweise, Angaben zum*zur Schadensverursacher*in sowie die
+    Schadenskosten. Damit die Beschreibungen der Schadenscodes beim Speichern nicht verloren
+    gingen, erweiterte ich die Bearbeitungsmethode im Disturbances-Microservice entsprechend.
+
+\subsection{Übermittlung von AVV-Störmeldungen an GCU (Ticket \#184)}
+
+    \subsubsection{Aufgabenstellung}
+    Die Übermittlung einer AVV-Störmeldung an das externe GCU-System sollte unabhängig vom
+    Anlegen der Meldung ausgelöst werden können.
+
+    \subsubsection{Lösung}
+    Dafür lagerte ich die bisher beim Anlegen ausgeführte Logik in einen eigenen Endpunkt
+    \texttt{SendToGcu} aus. Er prüft, ob für das Unternehmen Zugangsdaten hinterlegt sind, und
+    sendet das Schadensprotokoll an das GCU-System. Schlägt die Übermittlung fehl, wird im
+    Produktivbetrieb über den Message Bus automatisch eine E-Mail an das Entwicklungsteam
+    verschickt.

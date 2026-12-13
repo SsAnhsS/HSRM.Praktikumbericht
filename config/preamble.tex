@@ -41,6 +41,7 @@
 \usepackage{upquote}
 \usepackage{listings}
 \usepackage{caption}
+\usepackage{subcaption} % Teilabbildungen (a), (b), ...
 \usepackage[nohyperlinks]{acronym}
 \usepackage[automark,headsepline]{scrlayer-scrpage}
 \usepackage[
@@ -109,7 +110,7 @@
 
 \RedeclareSectionCommand[
   beforeskip=0pt,
-  afterskip=2.4em
+  afterskip=1.2em
 ]{chapter}
 \RedeclareSectionCommand[
   beforeskip=2.8ex plus 0.6ex minus 0.2ex,
@@ -123,6 +124,19 @@
   beforeskip=1.8ex plus 0.4ex minus 0.2ex,
   afterskip=1sp % Text beginnt direkt in der nächsten Zeile, ohne Leerzeile
 ]{subsubsection}
+% parskip=half fügt auch nach der Überschrift einen halben Absatzabstand ein; hier aufheben.
+\AddtoDoHook{heading/endgroup/subsubsection}{\nobreak\vskip-\parskip\relax}
+% Dasselbe nach section und subsection, wenn direkt Text folgt.
+\AddtoDoHook{heading/endgroup/chapter}{\nobreak\vskip-\parskip\relax}
+\AddtoDoHook{heading/endgroup/section}{\nobreak\vskip-\parskip\relax}
+\AddtoDoHook{heading/endgroup/subsection}{\nobreak\vskip-\parskip\relax}
+% Folgt direkt eine weitere Überschrift (@nobreak noch gesetzt), werden negativer Abstand und
+% afterskip ausgeglichen, sodass nur deren beforeskip wirkt: Abstand zwischen zwei Überschriften wie bisher.
+\makeatletter
+\AddtoDoHook{heading/preinit/section}{\if@nobreak\vskip\dimexpr\parskip-1.2em\relax\vskip\z@\fi}
+\AddtoDoHook{heading/preinit/subsection}{\if@nobreak\vskip\dimexpr\parskip-1.1ex\relax\vskip\z@\fi}
+\AddtoDoHook{heading/preinit/subsubsection}{\if@nobreak\vskip\dimexpr\parskip-0.8ex\relax\vskip\z@\fi}
+\makeatother
 
 \DeclareTOCStyleEntry[
   beforeskip=1.65ex plus 0.3ex

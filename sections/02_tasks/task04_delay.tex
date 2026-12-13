@@ -49,32 +49,22 @@ public int DelayMinute
     werden. Abschließend schrieb ich Unit-Tests mit MSTest, die eine Meldung über die REST-API
     anlegen und bearbeiten und dabei den HTTP-Statuscode prüfen.
 
-\subsection{Verspätungsmeldungen in der mobilen Anwendung und im Web Portal (Ticket \#194)}
+\subsection{Verspätungsmeldungen in der mobilen Anwendung und im Web Portal (Tickets \#194 und \#196)}
 
     \subsubsection{Aufgabenstellung}
-    Analog zu den ATB-Störmeldungen (siehe Abschnitte~\ref{sec:atb-app} bis~\ref{sec:atb-edit})
-    sollten Formulare in der mobilen Anwendung sowie eine Übersichts-, Bearbeitungs- und
-    Löschfunktion im Web Portal umgesetzt werden.
+    Wie für die Störmeldungen (siehe Abschnitte~\ref{sec:atb-app} bis~\ref{sec:atb-edit}) sollten
+    Formulare in der mobilen Anwendung sowie Übersicht, Bearbeitung und Löschung im Web Portal
+    umgesetzt werden. Zusätzlich sollte die Übersicht ein Balkendiagramm mit der Anzahl der
+    Meldungen je Verspätungsursache enthalten, und Benutzer*innen mit der Rolle
+    \enquote{Administrator} oder \enquote{Tenant Owner} sollten die Meldungen als CSV-Datei
+    exportieren können. Beide Funktionen sollten die aktuellen Filtereinstellungen berücksichtigen.
 
     \subsubsection{Lösung}
-    Die Umsetzung folgte demselben Vorgehen wie bei den ATB-Störmeldungen. Die Formulare in der
-    App band ich an die in Abschnitt~\ref{sec:delay-models} beschriebenen Modelle an. Für die
-    Übersicht im Web Portal übernahm ich Filter und Local-Storage-Speicherung aus der
-    ATB-Übersicht. Die Tabelle zeigt unter anderem \ac{VKM}-Nummer, \ac{UIC}-Nummer, Erstmelder*in,
-    Datum, Verspätung in Minuten, Ort und Ursache. Auf der Bearbeitungsseite sind nur das Ende der
-    Verspätung, die Ursache und der Kommentar des*der Sicherheitsmanager*in änderbar; alle übrigen
-    Angaben sind schreibgeschützt. Soft Delete und rollenbasierte Löschberechtigung entsprechen
-    der ATB-Umsetzung.
+    Formulare und Seiten übernahm ich aus der ATB-Umsetzung und band sie an die in
+    Abschnitt~\ref{sec:delay-models} beschriebenen Modelle an. Abweichend davon zeigt die Tabelle
+    unter anderem die Verspätung in Minuten und die Ursache; bearbeitet werden können nur das Ende
+    der Verspätung, die Ursache und der Kommentar des*der Sicherheitsmanager*in.
 
-\subsection{Auswertung und CSV-Export von Verspätungsmeldungen (Ticket \#196)}
-
-    \subsubsection{Aufgabenstellung}
-    Auf der Übersichtsseite sollte ein Balkendiagramm die Anzahl der Meldungen je
-    Verspätungsursache darstellen. Zudem sollten Benutzer*innen mit der Rolle \enquote{Administrator}
-    oder \enquote{Tenant Owner} die Meldungen als CSV-Datei exportieren können. Beide Funktionen
-    sollten die aktuellen Filtereinstellungen berücksichtigen.
-
-    \subsubsection{Lösung}
     Im Incidents-Microservice ergänzte ich zwei Endpunkte, die dasselbe Filtermodell wie die
     Übersicht erhalten. \texttt{GetRootCauseCounts} gruppiert die gefilterten Meldungen nach
     Ursache und liefert deren Anzahl zurück; im Web Portal stellte ich das Ergebnis mit
